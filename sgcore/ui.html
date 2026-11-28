@@ -385,6 +385,9 @@ select:focus,input[type=number]:focus,input[type=text]:focus{border-color:color-
 #kbPanel{position:fixed;left:50%;bottom:62px;transform:translateX(-50%);z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 12px 36px rgba(0,0,0,.45);display:none;min-width:620px}
 #kbPanel .kbtop{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 #kbPanel select{max-width:280px}
+#kbPanel .kbrec{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+#kbPanel .kbrec.on #recGo{background:#c0392b;color:#fff}
+#takeChip{display:none}
 #kbKeys{position:relative;height:96px;user-select:none;touch-action:none}
 #kbKeys .wk,#kbKeys .bk{position:absolute;top:0;border:1px solid var(--line);border-radius:0 0 6px 6px;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;font:10px var(--mono);color:var(--muted);padding-bottom:4px}
 #kbKeys .wk{height:96px;background:color-mix(in srgb,var(--text) 88%,var(--bg));color:#555}
@@ -595,14 +598,28 @@ select:focus,input[type=number]:focus,input[type=text]:focus{border-color:color-
   <div class="tpt"><b id="tpTitle">Nothing playing</b><span id="tpSub">Make a preview to start</span></div>
   <span class="tm" id="tpTime">0:00</span><canvas id="tpWave" title="Click to jump"></canvas><span class="tm" id="tpDur">0:00</span>
   <span class="tpl" id="tpLoud"></span>
-  <button class="mini" id="kbBtn" title="Play any sound on your computer keyboard (A W S E D F T G Y H U J K ...) or a MIDI keyboard">🎹 Play</button>
+  <button class="mini" id="kbBtn" title="Play any sound on your computer keyboard (A W S E D F T G Y H U J K ...) or a MIDI keyboard - and record a take to write a song around">🎹 Play</button><span id="takeChip" class="hint"><span id="takeTxt"></span> <button class="mini" id="takeOff" title="Stop writing songs around your take">✕</button></span>
   <button class="mini" id="tpAB" title="Compare your last two results: flips between them at the same spot, loudness matched (key: B)">⇄ A/B last two</button>
   <label class="tpv" title="Volume"><span id="tpVolIc"></span><input type="range" id="tpVol" min="0" max="1" step="0.01" value="1"></label>
 </footer>
 <div id="kbPanel"><div class="kbtop"><b>🎹 Play a sound</b><select id="kbInst"></select>
   <button class="mini" id="kbDn" title="Octave down (Z)">− oct</button><span id="kbOct" class="hint"></span><button class="mini" id="kbUp" title="Octave up (X)">+ oct</button>
   <span class="hint" id="kbMidi"></span><span class="hint" id="kbLoad"></span><button class="mini" id="kbClose" style="margin-left:auto">✕</button></div>
-  <div id="kbKeys"></div><div class="hint" style="margin-top:6px">Keys: A W S E D F T G Y H U J K O L P ; - Z / X change octave. A MIDI keyboard plugged in plays it too.</div></div>
+  <div id="kbKeys"></div><div class="hint" style="margin-top:6px">Keys: A W S E D F T G Y H U J K O L P ; - Z / X change octave. A MIDI keyboard plugged in plays it too.</div>
+  <div class="kbrec" id="kbRec">
+    <div class="kbtop"><b>⏺ Record a take</b>
+      <select id="recRole" title="What you're playing: the song is written around it"><option value="lead">Melody</option><option value="chords">Chords</option><option value="bass">Bassline</option></select>
+      <label class="hint">BPM <input type="number" id="recBpm" min="50" max="200" value="120" style="width:58px"></label>
+      <select id="recBars" title="Loop length: it repeats while you record, so you can play it again or add to it"><option value="4">4 bars</option><option value="8">8 bars</option><option value="free">Free play (no click)</option></select>
+      <label class="hint" title="A click on every beat while you record (1 bar count-in first)"><input type="checkbox" id="recClick" checked> click</label>
+      <button class="mini acc" id="recGo">⏺ Record</button><button class="mini" id="recStop" disabled>■ Stop</button><span class="hint" id="recPos"></span></div>
+    <div class="kbtop"><label class="hint" title="How hard the timing is pulled onto the beat grid: 0 = exactly as played">Snap <input type="range" id="recSnap" min="0" max="100" value="85" style="width:90px"></label>
+      <select id="recGrid" title="The grid notes snap to"><option value="0.25">1/16</option><option value="0.5">1/8</option><option value="0.3333333">1/8 triplets</option><option value="1">1/4</option></select>
+      <span class="hint" id="recTakes">Nothing recorded yet</span>
+      <button class="mini" id="recPlay" disabled title="Hear what you recorded">▶ Play take</button><button class="mini" id="recClear" disabled title="Clear the part chosen on the left">Clear part</button>
+      <button class="mini acc" id="recSong" disabled title="A new song in your key and tempo: your melody becomes the hook (with chords chosen to fit it), your chords or bassline are kept note for note">✨ Write a song around this</button></div>
+    <div class="hint" id="recInfo"></div>
+  </div></div>
 </div>
 
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
@@ -1050,7 +1067,7 @@ function options(){
   if($('#harmColor')&&$('#harmColor').value) o.harmony_color=$('#harmColor').value; if($('#phrasing')&&$('#phrasing').value) o.phrasing=$('#phrasing').value;
   if($('#curveOn').checked) o.energy_curve=CURVE.map(v=>Math.round(v*100)/100);
   if($('#ornaments')&&$('#ornaments').value!=='') o.ornaments=parseFloat($('#ornaments').value);
-  if($('#chordSpeed').value) o.chord_speed=$('#chordSpeed').value; o.motif=$('#motif').value||'song'; if($('#development').value==='off') o.development='off'; if($('#masterPreset').value) o.master_preset=$('#masterPreset').value; o.production_pass=$('#prodPass').checked?'auto':false; if(FAVS.length) o.favorites=FAVS.slice(0,200); if(Object.keys(state.tlevels||{}).length) o.track_levels=Object.assign({}, state.tlevels); if(state.ref_tone) o.ref_tone=state.ref_tone; if(state.midi_parts) o.midi_parts=state.midi_parts; if(state.ref_tone_quiet) o.ref_tone_quiet=state.ref_tone_quiet; if(state.sound_seed) o.sound_seed=state.sound_seed;
+  if($('#chordSpeed').value) o.chord_speed=$('#chordSpeed').value; o.motif=$('#motif').value||'song'; if($('#development').value==='off') o.development='off'; if($('#masterPreset').value) o.master_preset=$('#masterPreset').value; o.production_pass=$('#prodPass').checked?'auto':false; if(FAVS.length) o.favorites=FAVS.slice(0,200); if(Object.keys(state.tlevels||{}).length) o.track_levels=Object.assign({}, state.tlevels); if(state.ref_tone) o.ref_tone=state.ref_tone; if(state.midi_parts) o.midi_parts=state.midi_parts; if(state.take){ o.take=state.take; if(!o.bpm) o.bpm=state.take.bpm; delete o.key; delete o.progression; } if(state.ref_tone_quiet) o.ref_tone_quiet=state.ref_tone_quiet; if(state.sound_seed) o.sound_seed=state.sound_seed;
   if($('#rotation').value!=='auto') o.rotation=$('#rotation').value;
   if($('#leadStyle').value) o.lead_style=$('#leadStyle').value;
   if($('#buildStyle').value) o.build_style=$('#buildStyle').value;
@@ -1081,7 +1098,7 @@ function options(){
 }
 function applyOptions(o){
   state.style=o.style; state.blend=o.blend||[]; state.blend_parts=o.blend_parts||{}; state.blend_mix=o.blend_mix??null; state.mood=o.mood||null;
-  state.part_fx=Object.assign({},o.part_fx||{}); state.part_effects=JSON.parse(JSON.stringify(o.part_effects||{})); state.drum_voices=Object.assign({},o.drum_voices||{}); state.midi_parts=o.midi_parts||null; state.tlevels=Object.assign({}, o.track_levels||{}); state.extra_parts=JSON.parse(JSON.stringify(o.extra_parts||[])); if(typeof renderDrumVoices==='function') renderDrumVoices();
+  state.part_fx=Object.assign({},o.part_fx||{}); state.part_effects=JSON.parse(JSON.stringify(o.part_effects||{})); state.drum_voices=Object.assign({},o.drum_voices||{}); state.midi_parts=o.midi_parts||null; state.take=o.take||null; if(typeof takeChip==='function') takeChip(); state.tlevels=Object.assign({}, o.track_levels||{}); state.extra_parts=JSON.parse(JSON.stringify(o.extra_parts||[])); if(typeof renderDrumVoices==='function') renderDrumVoices();
   state.length=o.length||1; state.structure=o.structure||'auto'; state.instruments=o.instruments||{}; state.locked={}; state.muted=o.muted||[]; state.lofi=o.lofi??null;
   $('#simplicity').value=(o.simplicity??0)*100; $('#repetition').value=(o.repetition??.5)*100; $('#mrange').value=(o.melody_range??.5)*100; $('#chordSpeed').value=o.chord_speed||''; $('#masterPreset').value=o.master_preset||''; $('#prodPass').checked=o.production_pass!==false; $('#motif').value=o.motif||'song'; $('#development').value=o.development||'auto'; $('#rotation').value=o.rotation||'auto';
   $('#songName').value=o.title||''; $('#seed').value=o.seed||1; ROLLED=false; $('#energy').value=(o.energy??.5)*100; $('#complexity').value=(o.complexity??.5)*100; $('#humanize').value=(o.humanize??1)*100; $('#variety').value=(o.variety??.5)*100;
@@ -3202,16 +3219,18 @@ function kbDraw(){
   box.style.width=x+'px';
   box.onpointerdown=e=>{ const k=e.target.closest('[data-m]'); if(k) kbPlay(+k.dataset.m); };
 }
-async function kbFetch(m){
-  const key=KB.inst+'|'+m; if(KB.buf[key]||KB.loading[key]) return KB.buf[key]||KB.loading[key];
+async function kbFetch(m, inst, role){
+  inst=inst||KB.inst; role=role||KB.role;
+  const key=inst+'|'+m; if(KB.buf[key]||KB.loading[key]) return KB.buf[key]||KB.loading[key];
   KB.loading[key]=(async()=>{ try{ const r=await fetch('/api/audition',{method:'POST',headers:{'X-Studio-Token':TOKEN,'Content-Type':'application/json'},
-      body:JSON.stringify({inst:KB.inst, role:KB.role, midi:m, dur:1.2})}); if(!r.ok) return null;
+      body:JSON.stringify({inst, role, midi:m, dur:1.2})}); if(!r.ok) return null;
       const ab=await r.arrayBuffer(); KB.buf[key]=await KB.ac.decodeAudioData(ab); return KB.buf[key]; }catch(e){ return null } finally{ delete KB.loading[key]; } })();
   return KB.loading[key];
 }
 async function kbPrefetch(){ const lo=12*(KB.oct+1), inst=KB.inst; let n=0; $('#kbLoad').textContent='loading…';
   for(let m=lo;m<lo+25;m++){ if(KB.inst!==inst) return; await kbFetch(m); n++; $('#kbLoad').textContent=n<25?`loading ${n}/25`:''; } }
 async function kbPlay(m, vel){
+  recOn(m, vel==null?0.8:vel);
   const el=$(`#kbKeys [data-m="${m}"]`); if(el){ el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),180); }
   if(!KB.ac) return; if(KB.ac.state==='suspended') KB.ac.resume();
   const b=await kbFetch(m); if(!b) return; const src=KB.ac.createBufferSource(), g=KB.ac.createGain(); g.gain.value=(vel==null?0.9:vel)*0.9;
@@ -3219,7 +3238,8 @@ async function kbPlay(m, vel){
 }
 function kbMidiInit(){ if(KB.midi||!navigator.requestMIDIAccess) return;
   navigator.requestMIDIAccess().then(acc=>{ KB.midi=acc; const hook=()=>{ let n=0; acc.inputs.forEach(inp=>{ n++; inp.onmidimessage=ev=>{ const [st,no,vel]=ev.data;
-      if((st&0xf0)===0x90&&vel>0){ if($('#kbPanel').style.display==='block'){ kbPlay(no, vel/127); } } }; }); $('#kbMidi').textContent=n?`MIDI: ${n} device${n>1?'s':''}`:''; };
+      if((st&0xf0)===0x90&&vel>0){ if($('#kbPanel').style.display==='block'){ kbPlay(no, vel/127); } }
+      else if((st&0xf0)===0x80||((st&0xf0)===0x90&&vel===0)) recOff(no); }; }); $('#kbMidi').textContent=n?`MIDI: ${n} device${n>1?'s':''}`:''; };
     hook(); acc.onstatechange=hook; }).catch(()=>{});
 }
 (function(){
@@ -3230,7 +3250,87 @@ function kbMidiInit(){ if(KB.midi||!navigator.requestMIDIAccess) return;
   document.addEventListener('keydown',e=>{ if($('#kbPanel').style.display!=='block'||e.repeat||e.ctrlKey||e.metaKey||e.altKey) return;
     if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName||'')&&e.target.id!=='kbInst') return;
     const k=e.key.toLowerCase(); if(k==='z'){ oct(-1); e.preventDefault(); return; } if(k==='x'){ oct(1); e.preventDefault(); return; }
-    const i=KB_KEYS.indexOf(k); if(i>=0){ e.preventDefault(); e.stopPropagation(); kbPlay(12*(KB.oct+1)+i); } }, true);
+    const i=KB_KEYS.indexOf(k); if(i>=0){ e.preventDefault(); e.stopPropagation(); KB.down=KB.down||{}; KB.down[k]=12*(KB.oct+1)+i; kbPlay(KB.down[k]); } }, true);
+  document.addEventListener('keyup',e=>{ const k=e.key.toLowerCase(); if(KB.down&&KB.down[k]!=null){ recOff(KB.down[k]); delete KB.down[k]; } }, true);
+})();
+
+// ------------------------------------------------------------- (2.31) record a take and write a song around it
+const REC={on:false, role:'lead', raw:{lead:[],chords:[],bass:[]}, inst:{}, free:false, bpm:120, bars:4, start:0, open:{}, timer:null, next:0, pass:-1, take:null};
+function recSpb(){ return 60/REC.bpm; }
+function recClickAt(t, accent){ const o=KB.ac.createOscillator(), g=KB.ac.createGain(); o.frequency.value=accent?1500:1000;
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(accent?0.35:0.2,t+0.002); g.gain.exponentialRampToValueAtTime(0.0001,t+0.06);
+  o.connect(g); g.connect(KB.ac.destination); o.start(t); o.stop(t+0.08); }
+async function recNoteAt(inst, m, vel, t, role){ const key=inst+'|'+m; let b=KB.buf[key];
+  if(!b) b=await kbFetch(m, inst, role);
+  if(!b||!KB.ac) return; const src=KB.ac.createBufferSource(), g=KB.ac.createGain(); g.gain.value=vel*0.85; src.buffer=b; src.connect(g); g.connect(KB.ac.destination);
+  src.start(Math.max(KB.ac.currentTime, t)); }
+function recSchedulePass(t0){                      // everything recorded so far, played on this pass of the loop
+  const spb=recSpb();
+  for(const r of ['lead','chords','bass']) for(const n of REC.raw[r]) recNoteAt(REC.inst[r]||KB.inst, n[2], n[3], t0+n[0]*spb, r);
+}
+function recTick(){                                // look-ahead scheduler: clicks and the loop's other parts
+  if(!REC.on||REC.free) return; const ac=KB.ac, spb=recSpb(), L=REC.bars*4, ahead=ac.currentTime+0.15;
+  while(REC.next<ahead){ const beat=Math.round((REC.next-REC.start)/spb);
+    if($('#recClick').checked) recClickAt(REC.next, ((beat%4)+4)%4===0);
+    if(beat>=0 && beat%L===0) recSchedulePass(REC.next);
+    REC.next+=spb; }
+  const now=(ac.currentTime-REC.start)/spb;
+  $('#recPos').textContent=now<0?`count-in ${Math.ceil(-now)}`:`bar ${Math.floor((now%L)/4)+1} / ${REC.bars}`;
+}
+function recOn(m, vel){ if(!REC.on||!KB.ac) return; const t=KB.ac.currentTime;
+  if(REC.free){ if(!REC.start) REC.start=t; REC.open[m]={t:t-REC.start, vel}; return; }
+  let beat=(t-REC.start)/recSpb(); if(beat<-0.5) return; if(beat<0) beat=0;
+  REC.open[m]={beat, vel, t}; }
+function recOff(m){ const o=REC.open[m]; if(!o||!KB.ac) return; delete REC.open[m]; const t=KB.ac.currentTime;
+  if(REC.free){ REC.raw[REC.role].push([o.t, Math.max(0.06,(t-REC.start)-o.t), m, o.vel]); return; }
+  const L=REC.bars*4, b=o.beat%L, d=Math.min(L-b, Math.max(0.1,(t-o.t)/recSpb()));
+  REC.raw[REC.role].push([b, d, m, o.vel]); }
+function recStart(){
+  if(!KB.ac) KB.ac=new (window.AudioContext||window.webkitAudioContext)(); if(KB.ac.state==='suspended') KB.ac.resume();
+  REC.role=$('#recRole').value; REC.inst[REC.role]=KB.inst; REC.free=$('#recBars').value==='free';
+  REC.bars=REC.free?0:+$('#recBars').value; REC.bpm=Math.max(50,Math.min(200,+$('#recBpm').value||120)); REC.open={};
+  if(REC.free){ if(Object.values(REC.raw).some(x=>x.length)&&!REC.wasFree){ ['lead','chords','bass'].forEach(r=>REC.raw[r]=[]); }   // free play: one part at a time
+    REC.raw[REC.role]=[]; REC.start=0; REC.wasFree=true; }
+  else { if(REC.wasFree){ ['lead','chords','bass'].forEach(r=>REC.raw[r]=[]); REC.wasFree=false; }
+    REC.start=KB.ac.currentTime+0.1+4*recSpb(); REC.next=KB.ac.currentTime+0.1; REC.timer=setInterval(recTick,25); }
+  REC.on=true; $('#kbRec').classList.add('on'); $('#recGo').disabled=true; $('#recStop').disabled=false;
+  $('#recPos').textContent=REC.free?'play when you like - press Stop when done':'count-in…';
+}
+async function recStop(){
+  if(!REC.on) return; Object.keys(REC.open).forEach(m=>recOff(+m)); REC.on=false; clearInterval(REC.timer); REC.timer=null;
+  $('#kbRec').classList.remove('on'); $('#recGo').disabled=false; $('#recStop').disabled=true; $('#recPos').textContent='';
+  await recAnalyze();
+}
+async function recAnalyze(){
+  const any=['lead','chords','bass'].some(r=>REC.raw[r].length);
+  $('#recPlay').disabled=$('#recSong').disabled=$('#recClear').disabled=!any;
+  const names={lead:'Melody',chords:'Chords',bass:'Bassline'};
+  $('#recTakes').textContent=any?['lead','chords','bass'].filter(r=>REC.raw[r].length).map(r=>`${names[r]}: ${REC.raw[r].length} notes`).join(' · '):'Nothing recorded yet';
+  if(!any){ REC.take=null; $('#recInfo').textContent=''; return; }
+  const body={free:REC.wasFree, bpm:REC.wasFree?null:REC.bpm, bars:REC.wasFree?null:REC.bars, grid:+$('#recGrid').value, strength:+$('#recSnap').value/100, style:state.style};
+  ['lead','chords','bass'].forEach(r=>body[r]=REC.raw[r]);
+  try{ const a=await api('/api/take', body); REC.take=a.take;
+    if(REC.wasFree){ $('#recBpm').value=a.bpm; }
+    $('#recInfo').innerHTML=`<b>${esc(a.key)}</b> · ${a.bpm} BPM · ${a.bars} bar${a.bars>1?'s':''} · chords <b>${esc(a.chords)}</b> <span class="hint">(${esc(a.how)}${a.how==='genre'?' - one of '+esc(styleName(state.style))+'\'s own progressions that fits your notes':''})</span>`;
+  }catch(e){ $('#recInfo').textContent='Could not read the take: '+e.message; }
+}
+function recPlay(){ if(!REC.take||!KB.ac) return; const t0=KB.ac.currentTime+0.1, spb=60/(REC.take.bpm||REC.bpm);
+  for(const r of ['lead','chords','bass']) for(const n of (REC.take[r]||[])) recNoteAt(REC.inst[r]||KB.inst, n[2], n[3], t0+n[0]*spb, r); }
+function takeChip(){ const c=$('#takeChip'); if(!c) return; const t=state.take;
+  c.style.display=t?'inline':'none'; if(!t) return;
+  const names={lead:'melody',chords:'chords',bass:'bassline'};
+  $('#takeTxt').textContent='🎹 Writing around your '+['lead','chords','bass'].filter(r=>(t[r]||[]).length).map(r=>names[r]).join(' + ')+` (${t.bpm} BPM, ${t.bars} bars)`; }
+(function(){
+  $('#recGo').onclick=recStart; $('#recStop').onclick=recStop; $('#recPlay').onclick=recPlay;
+  $('#recClear').onclick=()=>{ REC.raw[$('#recRole').value]=[]; recAnalyze(); };
+  $('#recSnap').onchange=recAnalyze; $('#recGrid').onchange=recAnalyze;
+  $('#recSong').onclick=()=>{ if(!REC.take) return; state.take=JSON.parse(JSON.stringify(REC.take));
+    $('#bpmAuto').checked=false; $('#bpm').value=state.take.bpm; $('#key').value=''; $('#prog').value=''; takeChip();
+    ROLLED=true; $('#prevBtn').click(); };
+  $('#takeOff').onclick=()=>{ state.take=null; takeChip(); $('#status').textContent='Songs are no longer written around your take (it is still in the 🎹 panel).'; };
+  const bpmIn=$('#bpm'); if(bpmIn&&bpmIn.value) $('#recBpm').value=bpmIn.value;
+  document.addEventListener('keydown',e=>{ if($('#kbPanel').style.display!=='block'||e.repeat) return;   // space: record / stop
+    if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName||'')){ e.preventDefault(); e.stopPropagation(); REC.on?recStop():recStart(); } }, true);
 })();
 </script>
 </body>

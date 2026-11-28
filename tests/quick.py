@@ -101,7 +101,48 @@ def test_one_per_family():
     print('ok  compose one genre per family')
 
 
+def test_take():
+    """(2.31) a recorded take: tempo, timing, key, chords, and the song written around it"""
+    from sgcore import take as T
+    from sgcore.theory import Key
+    arps = [[b * 4 + i, 1, m, 0.8] for b, ns in enumerate([[60, 64, 67, 64], [65, 69, 72, 69], [67, 71, 74, 71], [69, 72, 76, 72]])
+            for i, m in enumerate(ns)]
+    assert T.harmonize(arps, Key(0, 'major'), 4, 4)[0] == [0, 3, 4, 5]                  # I IV V vi
+    a = T.analyze({'lead': arps})
+    assert (a['root'], a['scale'], a['roman']) == (0, 'major', 'I-IV-V-vi'), a
+    ch = [[b * 4, 4, m, .8] for b, tri in enumerate([[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]) for m in tri]
+    a = T.analyze({'chords': ch})
+    assert a['roman'] == 'vi-IV-I-V' and a['how'] == 'your chords', a
+    a = T.analyze({'bass': [[b * 4, 2, m, .8] for b, m in enumerate([45, 41, 36, 43])]})
+    assert a['key_name'] == 'C major' and a['roman'] == 'vi-IV-I-V', a
+    hm = [[b * 4 + i, 1, m, .8] for b, ns in enumerate([[62, 65, 69, 65], [58, 62, 65, 62], [57, 61, 64, 61], [62, 65, 69, 74]])
+          for i, m in enumerate(ns)]
+    assert T.analyze({'lead': hm})['key_name'] == 'D harmonic minor'
+    assert T.estimate_tempo([i * 0.5 for i in range(16)]) == 120 and T.estimate_tempo([i * 60 / 95 for i in range(12)]) == 95
+    assert T.quantize([[0.07, 0.9, 60, .8], [1.12, 0.4, 62, .8]]) == [[0.0, 1.0, 60, .8], [1.0, 0.5, 62, .8]]
+    assert T.bars_of({'lead': [[0, 1, 60, .8], [13.5, 1, 62, .8]]}) == 4
+    mel = T.quantize([[b * 4 + i + 0.05, 0.8, m, 0.8] for b, ns in enumerate([[69, 72, 76, 72], [65, 69, 72, 69], [67, 71, 74, 71],
+                                                                             [64, 68, 71, 76]]) for i, m in enumerate(ns)])
+    user = {(b, m % 12) for b, d, m, v in mel}
+    for st in ('house', 'pop'):
+        s = compose(Options(style=st, seed=5, take={'lead': mel, 'bars': 4, 'bpm': 100}))
+        assert s['bpm'] == 100 and s['key'].name() == 'A minor' and s['take']['roles'] == ['lead'], (s['bpm'], s['key'].name())
+        hooks = [x for x in s['sections'] if x['name'] in ('drop', 'chorus')]
+        assert hooks, [x['name'] for x in s['sections']]
+        h = hooks[0]
+        a0 = h['bar'] * 4
+        got = [(round(e.beat - a0, 2), e.midi % 12) for e in s['events'] if e.track == 'lead' and a0 <= e.beat < a0 + 16]
+        assert got and sum(1 for g in got if g in user) / len(got) > 0.8, (st, got[:8])      # the hook is your melody
+    s = compose(Options(style='lofi', seed=2, take={'chords': ch, 'bars': 4, 'bpm': 80}))
+    assert s['key'].name() == 'C major' and s['take']['roman'] == 'vi-IV-I-V' and s['prog_verse'] == s['prog_main']
+    plain = compose(Options(style='house', seed=5))
+    ev = lambda x: [(e.track, round(e.beat, 3), e.midi) for e in x['events']]
+    assert ev(compose(Options(style='house', seed=5, take={'lead': []}))) == ev(plain)   # an empty take = none
+    print('ok  takes: tempo, snap, key, chords from a melody / chords / bassline, the song written around it')
+
+
 def main():
+    test_take()
     test_one_per_family()
     test_pick_best()
     test_family_tone()

@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.31.0
+Play a melody, chords or a bassline on your computer keys or a MIDI keyboard, and Studio Lab writes a song around it.
+
+- **Record a take** in the 🎹 Play panel.
+  - **How to record:** pick what you're playing (melody, chords or bassline), the tempo and a 4 or 8-bar loop, then press **⏺ Record** (or Space). You get a one-bar count-in, a click on every beat, and the loop repeats so you can play it again or add to it.
+  - **Stacking parts:** record the bassline, switch to Melody and record over it. Everything you've recorded plays back on each pass.
+  - **Free play:** play without a click, and the tempo is worked out from your playing.
+  - **Snap and Grid:** pull your timing onto the beat (16ths, 8ths, triplets or quarters), from 0 (exactly as played) to 100.
+- **Reading the take:** after you stop, the panel shows the key, tempo, number of bars and the chords.
+  - **Key:** read from how long each note sounds. Close keys like C major and A minor are told apart by which one gives your notes chords that make sense. A minor take that leans on the raised 7th is read as harmonic minor.
+  - **Chords for a melody:** a chord is chosen for each slot to hold your notes, with the notes on strong beats counting most. If one of the genre's own progressions fits nearly as well, it's used, so the harmony still sounds like the genre.
+  - **Chords or a bassline:** these are read as played.
+- **✨ Write a song around this:**
+  - **Key and tempo:** the song is in your key at your tempo.
+  - **Your melody:** it becomes the hook (the drops and choruses, note for note). The verses sing a lower version of it on their own chords, and the breakdown plays it at half speed. The theme reprises bring it back in the intro and outro.
+  - **Your chords or bassline:** these are kept note for note and set the progression for the whole song.
+  - **Everything else** (drums, sounds, arrangement, best of 6) works as usual. A chip next to 🎹 Play shows a take is in use; ✕ turns it off.
+- The take is saved in the song's settings, so a shared or reloaded song is written around the same notes.
+
 ## 2.30.0
 Better songs from every new seed, a tone match for 95 more genres, A/B picks that teach the app, and exports for releasing music.
 

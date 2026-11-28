@@ -162,6 +162,7 @@ Each part's **Sound** menu lists your installed plugins too, so you can put any 
 - **📤 Share** on a result saves a tiny settings file; a friend opens it with **Presets → Load a shared song** and gets the exact same song.
 - The **Full song length** row picks a radio edit, normal, extended / club or a 16-bar loop in one click.
 - Export a **DAW pack** for Ableton Live, FL Studio, Logic, Reaper and others.
+- **Write a song around your playing:** open **🎹 Play**, record a melody, chords or a bassline on your computer keys or a MIDI keyboard, then press **✨ Write a song around this**. The song is in your key and tempo, with chords that fit your melody.
 - For releasing music, tick **Cutdowns** (60 / 30 / 15 s edits for stock sites), **Seamless loop** (for long loop videos) or **📦 Release folder** (all of it plus a `release.json`) under *Full song exports*.
 - In the **A/B** bar, press **A is better** or **B is better**: your picks are saved, and `python tools/ab_report.py` shows what the winners had in common.
 

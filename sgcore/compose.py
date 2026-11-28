@@ -60,6 +60,7 @@ class Options:
     blend_parts: dict = field(default_factory=dict)    # part -> style  (groove, bass, harmony, melody, form, mix)
     blend_mix: float = None       # (2.27) genre DNA: 0..1 how much of the 2nd style (with one blended style and auto parts)
     part_seeds: dict = field(default_factory=dict)     # re-roll one part: harmony, melody, drums, bass, chords
+    take: dict = None             # (2.31) your take: {'lead'|'chords'|'bass': [[beat, len, midi, vel]], 'bars', 'bpm'} - the song is written around it
     midi_parts: dict = None       # (1.87) parts imported from a MIDI file {'lead'|'chords'|'bass': [[beat, len, midi, vel]], 'root': pc}
     favorites: list = None        # (1.87) your favourite sounds: picked more often when a genre chooses sounds
     taste: dict = None            # (2.23) {sound: weight} from your 👍 / 👎 ratings: liked sounds likelier, disliked rarer
@@ -894,6 +895,14 @@ PHRASE_FAMILY = {
 }
 
 
+def _take_of(opts):
+    """(2.31) The take in the options, or None (a take with no notes counts as none)."""
+    t = getattr(opts, 'take', None)
+    if not isinstance(t, dict):
+        return None
+    return t if any(t.get(r) for r in ('lead', 'chords', 'bass')) else None
+
+
 def lead_octave_shift(mel, st):
     """Octaves to move the lead by so it sits where the genre's lead lives, whatever the key: around G4-G5 for a
     sung-style or synth lead (a little higher for trap bells and trance arps), and always clear above the chords so the
@@ -1322,6 +1331,9 @@ def compose(opts):
     energy = float(opts.energy)
     cx = float(opts.complexity)
     bpm = opts.bpm or rnd.randint(*st['bpm'])
+    take = _take_of(opts)
+    if take and take.get('bpm') and not opts.bpm:      # (2.31) your take's tempo
+        bpm = int(round(float(take['bpm'])))
     if not opts.bpm and mood and mood.get('tempo'):
         bpm = int(max(55, min(200, round(bpm * mood['tempo']))))
     # ---- key & scale
@@ -1339,6 +1351,11 @@ def compose(opts):
             scale = rnd.choice(pref)
         else:
             scale = opts.scale or rnd.choice(scales)
+    if take and not opts.key:                            # (2.31) your take's key
+        from . import take as _tk
+        _progs_for = lambda sc: (st.get('progs') or {}).get(sc) if isinstance(st.get('progs'), dict) else st.get('progs')
+        ta = _tk.analyze(take, st['chord_bars'], _progs_for)
+        root, scale = ta['root'], ta['scale']
     key = Key(root, scale)
     if st.get('tune_kick') and (st.get('kitparams') or {}).get('kick') is not None:
         km = 28 + ((root - 28) % 12)                     # hard dance / psy: the kick's tail is tuned to the key (41-78 Hz)
@@ -1426,6 +1443,15 @@ def compose(opts):
     elif st.get('slow_chords') and not getattr(opts, 'chord_speed', None) and rnd.random() < st['slow_chords']:
         cb = min(4, cb * 2)                             # long progressive / cinematic songs: now and then 2 bars per chord
     st['chord_bars'] = cb
+    take_info = None
+    if take:                                             # (2.31) the chords: read from your chords / bass, or fitted to your melody
+        from . import take as _tk
+        ta = _tk.analyze(take, cb, progs, key)
+        cb = st['chord_bars'] = ta['chord_bars']
+        prog_main = ta['prog']
+        if {'chords', 'bass'} & set(ta['roles']):        # your chords / bassline loop through the song: one progression
+            prog_verse = prog_alt = prog_main
+        take_info = dict(ta, bpm=bpm)
     chord_size = st['chord_size'] + (1 if cx > 0.72 else 0) - (1 if cx < 0.28 and st['chord_size'] > 3 else 0)
     chord_size = max(3, min(5, chord_size))
     from .theory import MAQAM_QUARTER
@@ -1462,6 +1488,19 @@ def compose(opts):
         # hook-first writing: the verse is the chorus hook's rhythm and contour, sung lower, on the verse chords
         mel_verse, ph_verse = derive_verse(mel_main, ph_bars, prog_verse, cb, key, random.Random(opts.seed * 71 + 5))
         st['hook_first'] = True
+    if take and take.get('lead') and not st.get('meter'):
+        # (2.31) your melody is the hook; the verses sing a lower version of it on their own chords, the breakdown has
+        # it at half speed - the song develops your idea instead of looping it
+        from . import take as _tk
+        tb = take_info['bars']
+        user = [(b, d, m, v) for b, d, m, v in _tk._clean(take['lead']) if b < tb * 4]
+        if user:
+            lead_k = lead_octave_shift(user, st)
+            mel_main, ph_bars = [(b, d, m + lead_k, v) for b, d, m, v in user], tb
+            mel_verse, ph_verse = derive_verse(mel_main, ph_bars, prog_verse, cb, key, random.Random(opts.seed * 71 + 5))
+            mel_alt, ph_alt = _tk.half_speed(mel_main, tb, prog_alt, cb, key), tb
+            st['hook_first'] = True
+            st.pop('hook_score', None)
     st['lead_shift'] = lead_k
     acid_pat = gen_acid_pattern(key, rnd_b, energy)
 
@@ -2149,6 +2188,12 @@ def compose(opts):
         bar_switchups(evs, tracks, sections, st, random.Random(opts.seed * 67 + 5))
     if getattr(opts, 'midi_parts', None):               # (1.87) your MIDI file's melody / chords / bass, in this song
         import_midi_parts(evs, sections, st, opts, key, tracks)
+    if take and ({'chords', 'bass'} & set(take_info['roles'])):   # (2.31) your chords / bassline, note for note
+        from types import SimpleNamespace
+        from . import take as _tk
+        mp = {r: [n for n in _tk._clean(take[r]) if n[0] < take_info['bars'] * 4] for r in ('chords', 'bass') if take.get(r)}
+        mp['root'] = key.root
+        import_midi_parts(evs, sections, st, SimpleNamespace(midi_parts=mp), key, tracks)
     from . import evolve as _ev                          # (1.85) songs that develop instead of looping (before the
     from .styles import POOLS as POOLS_                  # layers copy the notes, so a doubled lead climbs with it)
     st['evolved'] = _ev.evolve_drops(evs, sections, st, opts, tracks)
@@ -2300,7 +2345,7 @@ def compose(opts):
                 meter=st.get('meter') or '4/4', harm_alts=len(harm_alts),
                 total_bars=bar0, prog_main=prog_main, prog_alt=prog_alt, prog_verse=prog_verse, chord_color=chord_color,
                 modulate=modulate, st=st, opts=opts, user_opts=user_opts, vocal=vocal,
-                energy=energy)
+                energy=energy, take=take_info)
     if (st.get('sec_tempo') or any((sec.get('opts') or {}).get('tempo', 1.0) != 1.0 for sec in sections)) and bar0 > 0:
         tm = []                                          # tempo steps by section (klezmer: a slow, free doina, then the
         for sec in sections:                             # dance; metal: half-time slams and double-time blasts)

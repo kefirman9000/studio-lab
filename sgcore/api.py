@@ -57,6 +57,8 @@ def describe(song):
                 colour=_colour(song),
                 instruments=_instruments(song), inst_ids=_inst_ids(song), main_ids=_main_ids(song), tracks=_tracks(song),
                 meter=song.get('meter', '4/4'),
+                take=(f"written around your {' + '.join({'lead': 'melody', 'chords': 'chords', 'bass': 'bassline'}[r] for r in song['take']['roles'])}"
+                      f" - {song['take']['key_name']}, {song['take']['roman']} ({song['take']['how']})") if song.get('take') else None,
                 bpm_quarter=round(song['bpm'] * 1.5) if song.get('meter') == '3/4' else song['bpm'],
                 arrangement=_arrangement(song),
                 genre_fit=_fit(song),

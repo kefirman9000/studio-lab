@@ -872,6 +872,34 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(song_notes(body.get('options') or {}))
             except Exception as e:                       # noqa: BLE001 - shown in the editor, never crashes the app
                 return self._json({'error': str(e)}, 400)
+        if p == '/api/take':                              # (2.31) a recorded take: timing snapped, tempo / key / chords read
+            from . import take as tk
+            roles = {}
+            bpm = body.get('bpm')
+            free = bool(body.get('free'))
+            raw = {r: body.get(r) or [] for r in tk.ROLES}
+            if free:                                     # played without the metronome: notes in seconds
+                allt = sorted(n[0] for r in tk.ROLES for n in raw[r] if n)
+                bpm = tk.estimate_tempo(allt) or bpm or 120
+                t0 = allt[0] if allt else 0.0
+                k = bpm / 60.0
+                raw = {r: [[(n[0] - t0) * k, n[1] * k, n[2], n[3] if len(n) > 3 else 0.8] for n in raw[r]] for r in tk.ROLES}
+            grid = float(body.get('grid') or 0.25)
+            strength = float(body.get('strength', 1.0))
+            for r in tk.ROLES:
+                if raw[r]:
+                    roles[r] = tk.quantize(raw[r], grid, strength)
+            if not roles:
+                return self._json({'error': 'Nothing was recorded yet'}, 400)
+            take = dict(roles, bars=body.get('bars') or None)
+            stp = (STYLES.get(str(body.get('style') or '')) or {}).get('progs')
+            a = tk.analyze(take, int(body.get('chord_bars') or 1),
+                           (lambda sc: stp.get(sc)) if isinstance(stp, dict) else (stp or ()))
+            take['bars'] = a['bars']
+            take['bpm'] = int(round(float(bpm or 120)))
+            return self._json(dict(take=take, bpm=take['bpm'], bars=a['bars'], key=a['key_name'], chords=a['roman'],
+                                   how=a['how'], confidence=a['confidence'], fit=a['fit'],
+                                   notes=sum(len(v) for k_, v in take.items() if k_ in tk.ROLES)))
         if p == '/api/audition':                          # hear one sound / drum hit before rendering a song
             try:
                 from .api import audition
