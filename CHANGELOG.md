@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.32.1
+Direct download links for every plugin, to copy into Firefox (or any browser).
+
+- **🔗 Link** on every plugin in 🎚 Free synths (the free instruments and "Also used when you have them"): shows the download link for your computer with a **Copy** button.
+- **📋 All download links** (in 🎚 Free synths, and next to ➕ Add a plugin in 🎹 My plugins): every plugin's link in one list, with **Copy all**.
+- **What the links point at:**
+  - **Open-source plugins on GitHub** (Surge XT, Dexed, JC303, RipplerX, OB-Xf, Dragonfly, Airwindows, Cardinal, Geonkick, Vaporizer2, CHOW Tape, BYOD): the exact file for your computer from the newest official release, looked up live. If GitHub can't be reached, the project's latest-release page.
+  - **TAL-NoiseMaker and TyrellN6:** the maker's own direct links.
+  - **Ample Guitar / Bass Lite, Vital, LABS, BBC SO:** their download page (they need a free account or the maker's app).
+- Download, then drop the file onto ➕ Add a plugin.
+
 ## 2.32.0
 Free guitar and bass plugins, add any plugin by dropping it in, a check of every genre's plugin choices, and a clean bass in the Christmas genres.
 

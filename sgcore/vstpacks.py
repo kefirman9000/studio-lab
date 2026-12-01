@@ -893,3 +893,82 @@ def remove_plugin(path):
             rec.pop(k)
     _save_record(rec)
     return dict(ok=True)
+
+
+# ----------------------------------------------------------------------------- (2.32.1) direct download links
+# (TAL's links are kept exactly as its page publishes them.) For copying into a browser: the exact file for this computer where the maker publishes one, else the official page.
+# GitHub projects are looked up live (newest release, this OS); others use the maker's fixed links.
+DIRECT = {
+    'tal': {'windows': 'https://tal-software.com//downloads/plugins/install_TAL-NoiseMaker.zip',
+            'mac': 'https://tal-software.com//downloads/plugins/TAL-NoiseMaker-installer_macos.zip',
+            'linux': 'https://tal-software.com/downloads/plugins/TAL-NoiseMaker_64_linux.zip'},
+    'tyrelln6': {'windows': 'https://dl.u-he.com/releases/TyrellN6_300_public_beta_16976_Win.zip',
+                 'mac': 'https://dl.u-he.com/releases/TyrellN6_300_public_beta_16976_Mac.zip',
+                 'linux': 'https://dl.u-he.com/releases/TyrellN6_300_public_beta_16976_Linux.tar.xz'},
+}
+# where to get it when there's no single file (free account / the maker's own app / no direct link published)
+PAGES = {
+    'ample_ac': 'https://www.amplesound.net/en/pro-pd.asp?id=7',
+    'ample_bass': 'https://www.amplesound.net/en/pro-pd.asp?id=19',
+    'sfizz': 'https://github.com/sfztools/sfizz/releases/latest',
+    'drumgizmo': 'https://drumgizmo.org/wiki/doku.php?id=getting_drumgizmo',
+}
+LINK_NOTES = {
+    'ample_ac': 'Ample gives the free Lite download on its product page (a free account may be needed); drop the installer onto 🎹 My plugins',
+    'ample_bass': 'Ample gives the free Lite download on its product page (a free account may be needed); drop the installer onto 🎹 My plugins',
+    'ample_el': 'paid - from Ample Sound',
+    'vital': 'free account needed - pick the free plan, then download',
+    'labs': 'installed through the Spitfire / Splice app',
+    'bbcso': 'free, installed through the Spitfire Audio app',
+    'tyrelln6': 'if this link has gone stale, use the page - u-he puts the build number in the file name',
+}
+_LINKS = {}
+
+
+def _gh_link(repo, pack, osname):
+    try:
+        a = pick_asset(pack, _get_json(f'https://api.github.com/repos/{repo}/releases?per_page=10'), osname)
+    except Exception:
+        a = None
+    if a:
+        return dict(url=a['url'], file=a['name'], version=a.get('version'), kind='file')
+    return dict(url=f'https://github.com/{repo}/releases/latest', kind='page')
+
+
+def download_link(pid, osname=None):
+    """{id, name, url, kind: 'file' | 'page', file, page, note} - the best link to download this plugin yourself."""
+    osname = osname or host_os()
+    key = (pid, osname)
+    hit = _LINKS.get(key)
+    if hit and time.time() - hit[0] < 3600:                 # GitHub allows ~60 look-ups an hour: remember them
+        return dict(hit[1])
+    pack = BY_ID.get(pid) or INST_BY_ID.get(pid)
+    known = next((k for k in KNOWN if k['id'] == pid), None)
+    name = (pack or known or {}).get('name') or pid
+    page = (pack or {}).get('page') or (known or {}).get('url') or PAGES.get(pid) or ''
+    if pack and pack.get('assets', {}).get(osname):
+        r = _gh_link(pack['repo'], pack, osname)
+    elif pid in DIRECT and DIRECT[pid].get(osname):
+        r = dict(url=DIRECT[pid][osname], file=DIRECT[pid][osname].rsplit('/', 1)[-1], kind='file')
+    elif pid in PAGES:
+        r = dict(url=PAGES[pid], kind='page')
+    elif page:
+        r = dict(url=page, kind='page')
+    else:
+        raise RuntimeError('unknown plugin ' + pid)
+    out = dict(r, id=pid, name=name, page=PAGES.get(pid) or page, note=LINK_NOTES.get(pid, ''), os=osname)
+    if r.get('kind') == 'file' and out['url'].startswith('https://github.com/') and 'releases/download' in out['url']:
+        out['note'] = out['note'] or 'official GitHub release'
+    _LINKS[key] = (time.time(), out)
+    return dict(out)
+
+
+def all_links(osname=None):
+    ids = [p['id'] for p in PACKS] + [k['id'] for k in KNOWN]
+    out = []
+    for i in dict.fromkeys(ids):
+        try:
+            out.append(download_link(i, osname))
+        except Exception as e:
+            out.append(dict(id=i, name=i, url='', kind='error', note=str(e)))
+    return out

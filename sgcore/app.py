@@ -1167,6 +1167,14 @@ class Handler(BaseHTTPRequestHandler):
                 vsthost.probe_all(log)
                 return res
             return self._json({'job': bg_job(job)})
+        if p == '/api/vstpacks/links':                   # (2.32.1) direct download links to copy into a browser
+            from . import vstpacks
+            try:
+                if body.get('id'):
+                    return self._json(vstpacks.download_link(str(body['id'])))
+                return self._json({'links': vstpacks.all_links(), 'os': vstpacks.host_os()})
+            except RuntimeError as e:
+                return self._json({'error': str(e)}, 400)
         if p == '/api/vstpacks/remove':
             from . import vstpacks, vstrigs
             if str(body.get('id')) not in vstpacks.BY_ID and str(body.get('id')) not in vstpacks.recorded():

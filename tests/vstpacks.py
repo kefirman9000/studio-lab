@@ -370,8 +370,33 @@ def test_guitars(tmp):
     print('ok  guitars and basses')
 
 
+def test_links():
+    """(2.32.1) direct download links: GitHub file for this OS, maker's fixed links, pages for account-only plugins."""
+    old = vstpacks._get_json
+    try:
+        vstpacks._LINKS.clear()
+        vstpacks._get_json = lambda url, timeout=20: [rel('v0.12.3', ['jc303-win64-plugins.zip', 'jc303-macos-universal-plugins.zip'])]
+        l = vstpacks.download_link('jc303', 'windows')
+        assert l['kind'] == 'file' and l['url'].endswith('/jc303-win64-plugins.zip') and l['page'], l
+        def boom(url, timeout=20):
+            raise OSError('offline')
+        vstpacks._LINKS.clear()
+        vstpacks._get_json = boom
+        assert vstpacks.download_link('jc303', 'windows')['url'] == 'https://github.com/midilab/jc303/releases/latest'
+        assert vstpacks.download_link('tal', 'mac')['kind'] == 'file'
+        assert 'amplesound.net' in vstpacks.download_link('ample_bass', 'windows')['url']
+        links = vstpacks.all_links('windows')
+        assert {x['id'] for x in links} >= {'surge', 'tal', 'vital', 'ample_ac', 'ample_bass'}
+        assert all(x['url'].startswith('https://') for x in links), [x for x in links if not x['url'].startswith('https://')]
+    finally:
+        vstpacks._get_json = old
+        vstpacks._LINKS.clear()
+    print('ok  download links')
+
+
 def main():
     test_chords_poly()
+    test_links()
     tmp = tempfile.mkdtemp()
     try:
         test_pick_asset()

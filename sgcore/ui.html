@@ -2453,6 +2453,25 @@ function pollJob(jid, onDone, onLog){
   const t=async()=>{ const j=await api('/api/job/'+jid); if(onLog) onLog((j.log||[]).join('\n'));
     if(j.status==='done'||j.status==='error') onDone(j); else setTimeout(t,700); }; t();
 }
+// (2.32.1) direct download links you can copy into Firefox / any browser
+async function copyText(t){ try{ await navigator.clipboard.writeText(t); return true; }catch(_){
+  const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+  let ok=false; try{ ok=document.execCommand('copy'); }catch(__){} ta.remove(); return ok; } }
+function linkRow(l){
+  return `<div class="row" style="gap:6px;margin-top:4px"><input type="text" readonly value="${esc(l.url)}" style="flex:1;min-width:0" onclick="this.select()"><button class="mini" data-copy="${esc(l.url)}">Copy</button></div>`+
+    `<div class="m">${l.kind==='file'?'direct download'+(l.file?' · '+esc(l.file):''):'download page'}${l.note?' - '+esc(l.note):''}</div>`+
+    (l.kind==='file'&&l.page&&l.page!==l.url?`<div class="m">page: ${esc(l.page)}</div>`:''); }
+function wireCopy(root){ root.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{ const t=b.textContent; const ok=await copyText(b.dataset.copy);
+  b.textContent=ok?'Copied ✓':'Select it, then Ctrl+C'; setTimeout(()=>b.textContent=t,1800); }); }
+async function linksPanel(box){
+  if(box.dataset.open){ box.innerHTML=''; delete box.dataset.open; return; }
+  box.dataset.open='1'; box.innerHTML='<div class="hint">Looking up the newest downloads for your computer…</div>';
+  const r=await api('/api/vstpacks/links',{}); if(!r||r.error){ box.textContent=(r&&r.error)||'Could not get the links'; return; }
+  const all=r.links.filter(l=>l.url).map(l=>`${l.name}: ${l.url}`).join('\n');
+  box.innerHTML=`<div class="sel" style="margin:8px 0;text-align:left"><div class="row" style="gap:8px"><b>Download links (${esc({windows:'Windows',mac:'Mac',linux:'Linux'}[r.os]||r.os)})</b><button class="mini acc" data-copy="${esc(all)}">Copy all</button></div>
+    <div class="hint">Paste a link into Firefox (or any browser) to download it yourself, then drop the file onto 🎹 My plugins → ➕ Add a plugin. “Direct download” links fetch the file straight away; “download page” links open the maker's page (an account or their own installer app is needed there).</div>`+
+    r.links.map(l=>`<div style="margin-top:8px"><b>${esc(l.name)}</b>${l.version?` <span class="m">${esc(l.version)}</span>`:''}${linkRow(l)}</div>`).join('')+'</div>';
+  wireCopy(box); }
 async function vstModal(){
   const V=await api('/api/vst',{});
   $('#modalBox').className='box wide';
@@ -2477,12 +2496,12 @@ async function vstModal(){
     <div class="sel dropzone" id="vDrop" style="margin:10px 0;border-style:dashed;text-align:center;padding:14px">
       <b>➕ Add a plugin</b> - drop it here: a <b>.vst3</b> file or folder, a <b>.zip</b> with one inside, or the plugin's <b>installer</b> (.exe / .msi / .pkg)
       <div class="row" style="justify-content:center;gap:6px;margin-top:8px"><button class="mini acc" id="vPick">Browse for a file…</button><button class="mini" id="vPickDir">Browse for a folder…</button>
-        <input type="text" id="vPath" placeholder="…or paste a path" style="width:220px"><button class="mini" id="vPathGo">Add</button><input type="file" id="vFile" style="display:none" accept=".vst3,.component,.zip,.exe,.msi,.pkg,.dmg,.gz,.xz"></div>
+        <input type="text" id="vPath" placeholder="…or paste a path" style="width:220px"><button class="mini" id="vPathGo">Add</button><button class="mini" id="vLinksBtn">📋 Download links</button><input type="file" id="vFile" style="display:none" accept=".vst3,.component,.zip,.exe,.msi,.pkg,.dmg,.gz,.xz"></div>
       <div class="hint" style="margin-top:6px">Plugin files are copied into your plugins folder; an installer is scanned (Microsoft Defender, and VirusTotal if you saved a key in 🎚 Free synths) and then run.
         <b>Free guitars &amp; basses:</b> <a href="https://www.amplesound.net/en/download.asp" target="_blank" rel="noopener">Ample Guitar M Lite &amp; Ample Bass P Lite ↗</a> -
         download them, drop the installer (or the .vst3) here, and acoustic guitar and electric bass parts in every genre play through them automatically.
         Or save a sound from any guitar/bass plugin with a name like “acoustic guitar”, “clean guitar”, “electric bass” or “slap bass”.</div>
-      <pre id="vImpLog" class="hint" style="max-height:140px;overflow:auto;text-align:left;margin:6px 0 0;display:none"></pre></div>
+      <pre id="vImpLog" class="hint" style="max-height:140px;overflow:auto;text-align:left;margin:6px 0 0;display:none"></pre><div id="vLinks"></div></div>
     <div class="row" style="margin:10px 0"><button class="mini" id="vFolder">📁 Open my plugins folder</button><button class="mini" id="vRescan">⟳ Rescan</button><span class="hint">Plugins installed normally are found too - system folders are scanned.</span></div>
     <div id="vMsg" class="hint"></div>
     <h3 style="margin-top:12px">My VST sounds</h3>${snd||'<div class="hint">None yet — create one from a plugin below.</div>'}<div id="vPlay"></div>
@@ -2520,6 +2539,7 @@ async function vstModal(){
     else impLog('In a web browser, drag the .vst3 folder onto this box instead (or paste its path).'); };
   $('#vFile').onchange=e=>impUpload([...e.target.files].map(f=>({rel:f.name, file:f})));
   $('#vPathGo').onclick=()=>{ const p=$('#vPath').value.trim(); if(p) impRun({path:p}); };
+  $('#vLinksBtn').onclick=()=>linksPanel($('#vLinks'));
   $$('#modalBox [data-prm]').forEach(b=>b.onclick=async()=>{ const p=V.plugins[+b.dataset.prm]; if(!confirm('Delete '+p.name+' from your plugins folder?')) return;
     const r=await api('/api/vst/remove_plugin',{path:p.path}); if(r.error) $('#vMsg').textContent=r.error; else { await refreshMeta(); vstModal(); } });
   $('#vRescan').onclick=()=>vstModal();
@@ -2601,10 +2621,12 @@ async function rigModal(){
   const [S,P]=await Promise.all([api('/api/vstpacks',{}), api('/api/vstpacks/plan',{style:state.style})]);
   const busy=()=>$$('#modalBox [data-pk],#modalBox [data-rm],#rigNeed,#rigAll,#rigEvery').forEach(b=>b.disabled=true);
   const packs=S.packs.map(p=>`<div class="pl" style="grid-template-columns:1fr auto"><div><span class="n">${esc(p.name)}</span> ${p.retired?'':`<span class="m">${esc(p.maker)} · ${esc(p.license)} · ${esc(p.size)}</span>`}
-      ${p.installed?`<span class="tag ok">installed${p.version?' '+esc(p.version):''}</span>`:(p.partial?'<span class="tag no">partly installed</span>':'')}<div class="m">${esc(p.plays)}</div>${p.checks?`<div class="m" title="${esc(Object.values(p.checks).join('\n'))}">✔ ${esc([p.checks.checksum&&p.checks.checksum.startsWith('matches')?'checksum':'',p.checks.defender&&p.checks.defender.includes('no threats')?'Defender clean':'',p.checks.virustotal&&p.checks.virustotal.includes(' 0/')?'VirusTotal '+(p.checks.virustotal.match(/0\/\d+/)||[''])[0]:''].filter(Boolean).join(' · ')||'official open-source release')}</div>`:''}</div>
-      <div class="row">${p.installed?(p.version?`<button class="mini" data-rm="${p.id}">Remove</button>`:'<span class="m">installed on this computer</span>'):`<button class="mini acc" data-pk="${p.id}">Download</button>`}</div></div>`).join('');
-  const known=S.known.map(k=>`<div class="pl" style="grid-template-columns:1fr auto"><div><span class="n">${esc(k.name)}</span> ${k.installed?'<span class="tag ok">found</span>':''}<div class="m">${esc(k.plays)}</div></div>
-      <div class="row">${k.installed?'':(k.auto?`<button class="mini acc" data-pk="${k.id}" title="Downloads the official installer, checks it, and runs it">Install</button> `:'')+`<a class="mini" href="${esc(k.url)}" target="_blank" rel="noopener">Get it ↗</a>`}</div></div>`).join('');
+      ${p.installed?`<span class="tag ok">installed${p.version?' '+esc(p.version):''}</span>`:(p.partial?'<span class="tag no">partly installed</span>':'')}<div class="m">${esc(p.plays)}</div>${p.checks?`<div class="m" title="${esc(Object.values(p.checks).join('\n'))}">✔ ${esc([p.checks.checksum&&p.checks.checksum.startsWith('matches')?'checksum':'',p.checks.defender&&p.checks.defender.includes('no threats')?'Defender clean':'',p.checks.virustotal&&p.checks.virustotal.includes(' 0/')?'VirusTotal '+(p.checks.virustotal.match(/0\/\d+/)||[''])[0]:''].filter(Boolean).join(' · ')||'official open-source release')}</div>`:''}
+      ${p.retired?'':`<div id="lk_${p.id}"></div>`}</div>
+      <div class="row">${p.installed?(p.version?`<button class="mini" data-rm="${p.id}">Remove</button>`:'<span class="m">installed on this computer</span>'):`<button class="mini acc" data-pk="${p.id}">Download</button>`}${p.retired?'':` <button class="mini" data-lnk="${p.id}" title="A direct download link to copy into your browser">🔗 Link</button>`}</div></div>`).join('');
+  const known=S.known.map(k=>`<div class="pl" style="grid-template-columns:1fr auto"><div><span class="n">${esc(k.name)}</span> ${k.installed?'<span class="tag ok">found</span>':''}<div class="m">${esc(k.plays)}</div>
+      <div id="lk_${k.id}"></div></div>
+      <div class="row">${k.installed?'':(k.auto?`<button class="mini acc" data-pk="${k.id}" title="Downloads the official installer, checks it, and runs it">Install</button> `:'')+`<a class="mini" href="${esc(k.url)}" target="_blank" rel="noopener">Get it ↗</a>`} <button class="mini" data-lnk="${k.id}" title="A direct download link to copy into your browser">🔗 Link</button></div></div>`).join('');
   const plan=P.parts.map(r=>`<tr><td>${esc(r.layer)}</td><td class="m">${esc(r.inst)}</td><td>${r.uses?'<b>'+esc(r.uses)+'</b>':'<span class="m">built-in</span>'}${r.ideal&&!r.uses?` <span class="m">· best: ${esc(r.ideal)}</span>`:''}${r.hint?`<div class="m">${esc(r.hint)}</div>`:''}</td></tr>`).join('');
   $('#modalBox').className='box wide';
   $('#modalBox').innerHTML=`<h3>🎚 Free synths</h3>
@@ -2628,6 +2650,7 @@ async function rigModal(){
       <label class="row" style="gap:6px;margin-top:6px"><input type="checkbox" id="vtReq" ${S.vt&&S.vt.require?'checked':''} ${S.vt&&S.vt.configured?'':'disabled'}> only install with a VirusTotal result of 0 detections</label></div>
     <div class="sel" style="margin:10px 0"><b>⚡ Want all of them?</b> <button class="btn p" id="rigEvery" style="margin-left:8px">Open ✅ Setup → Get everything</button>
       <div class="hint">Setup downloads every free plugin and recorded instrument that can be installed automatically, in one go, and can check and repair them later.</div></div>
+    <div class="row" style="margin:10px 0"><button class="mini" id="rigLinksBtn">📋 All download links</button><span class="hint">to copy into Firefox and download yourself</span></div><div id="rigLinks"></div>
     <h3 style="margin-top:12px">Free instruments <button class="mini" id="rigAll" style="margin-left:8px">Download all</button></h3>${packs}
     <h3 style="margin-top:12px">Also used when you have them</h3>${known}
     <p class="hint">Sample players like BBC Symphony Orchestra pick their instrument inside the plugin: use the <b>🎻 Orchestra</b> tab → ✨ Detect my instruments,
@@ -2644,6 +2667,10 @@ async function rigModal(){
   $('#vtReq').onchange=async e=>{ await api('/api/vstpacks/safety',{require:e.target.checked}); };
   $$('#modalBox [data-pk]').forEach(b=>b.onclick=()=>go({ids:[b.dataset.pk]}));
   $$('#modalBox [data-rm]').forEach(b=>b.onclick=async()=>{ await api('/api/vstpacks/remove',{id:b.dataset.rm}); rigModal(); });
+  $('#rigLinksBtn').onclick=()=>linksPanel($('#rigLinks'));
+  $$('#modalBox [data-lnk]').forEach(b=>b.onclick=async()=>{ const box=$('#lk_'+b.dataset.lnk); if(box.innerHTML){ box.innerHTML=''; return; }
+    box.innerHTML='<div class="m">Looking up the newest download…</div>'; const l=await api('/api/vstpacks/links',{id:b.dataset.lnk});
+    box.innerHTML=l.error?`<div class="m">${esc(l.error)}</div>`:linkRow(l); wireCopy(box); });
   $('#modal').classList.add('on');
 }
 // ------------------------------------------------------------- taste
