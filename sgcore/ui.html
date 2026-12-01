@@ -1391,6 +1391,8 @@ function addResult(r, target){
     ${r.kit?`<div class="hint" style="margin-top:4px">🥁 ${esc(r.kit)}</div>`:''}
     ${r.orch_note?`<div class="hint" style="margin-top:6px">🎻 ${esc(r.orch_note)} <a href="#" class="orchGo" data-note="${esc(r.orch_note)}">Set up now</a></div>`:''}
     ${r.warnings&&r.warnings.length?`<div class="hint" style="color:#ffb547;margin-top:6px">⚠ ${r.warnings.map(esc).join('<br>⚠ ')}</div>`:''}
+    ${(r.plugins_used&&r.plugins_used.length)?`<div class="hint" style="margin-top:6px" title="These parts were played by the plugin named - the others used Studio Lab's own sounds">🎛 <b>Played by plugins:</b> ${r.plugins_used.map(u=>`<span class="tag inst">${esc(u.layer)} → ${esc(u.plugin)}</span>`).join(' ')}</div>`
+      :(r.plugins_why?`<div class="hint" style="margin-top:6px">🎛 No plugins used in this song: ${esc(r.plugins_why)}</div>`:'')}
     <div class="plugrec"></div>
     <div class="files"></div>`;
   const files=el.querySelector('.files');

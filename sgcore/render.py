@@ -640,6 +640,7 @@ def declick(sig, start=True):
 class Renderer:
     def __init__(self, song, log=print):
         self.song = song
+        self.vst_ok = {}                                   # (2.32.2) part -> the plugin sound it played (None: failed)
         self.st = song['st']
         self.opts = song['opts']
         self.spb = 60.0 / song['bpm']
@@ -1220,8 +1221,11 @@ class Renderer:
             if np.max(np.abs(buf)) < 1e-6:
                 raise RuntimeError('the plugin produced silence')
             self.log(f'   {tcfg["name"]}: rendered with your plugin ({time.time() - t0:.1f}s)')
+            snd = vsthost.get_sound(sid) or {}
+            self.vst_ok[tcfg['name']] = snd.get('name') or snd.get('plugin_label') or sid   # (2.32.2) shown under the song
             return buf
         except Exception as e:
+            self.vst_ok[tcfg['name']] = None
             self.log(f'   {tcfg["name"]}: plugin failed ({e}) - using the built-in sound instead')
             self.vst_failures = getattr(self, 'vst_failures', []) + [f'{tcfg["name"]}: {e}']
             return None
@@ -1585,12 +1589,16 @@ class Renderer:
                 if ck and ck in TRACK_CACHE:              # (1.92.4) ... or rendered by a worker process
                     TRACK_CACHE.move_to_end(ck)
                 buf = hitc if from_worker else hitc.copy()
+                if str(tcfg.get('inst', '')).startswith('vst:') and ck in VST_STATUS:
+                    self.vst_ok[name] = VST_STATUS[ck]
             else:
                 seed_ = (int(getattr(opts, 'seed', 0) or 0) * 7919 + 57 + zlib.crc32(name.encode())) % (2 ** 32)
                 _va._RNG = np.random.default_rng(seed_)   # each part its own random stream: the same part renders the
                 from . import dsp as _dsp                 # same whatever else changed (and can be cached)
                 _dsp.RNG = np.random.default_rng(seed_ + 1)
                 buf = self.render_track(tcfg, evs)
+                if ck and str(tcfg.get('inst', '')).startswith('vst:'):
+                    VST_STATUS[ck] = self.vst_ok.get(name)
                 _trim()
                 if not is_drum_layer(tcfg):              # (1.90) this part's notes are done: free them (drum hits are
                     for k_ in [k_ for k_ in self.cache if isinstance(k_, tuple) and k_ and k_[0] == name]:   # reused)
@@ -2813,6 +2821,7 @@ def is_drum_layer(tcfg):
 
 
 TRACK_CACHE = __import__('collections').OrderedDict()   # (1.87) rendered parts, reused by the next preview
+VST_STATUS = {}                                          # (2.32.2) cache key -> plugin sound it played (None: fell back)
 CACHE_BYTES = int(float(os.environ.get('STUDIOLAB_CACHE_MB', '1200')) * 1024 * 1024)
 
 

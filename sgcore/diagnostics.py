@@ -343,11 +343,17 @@ def synth_params(limit=400):
     except Exception as e:
         return f'```\ncould not scan plugins: {e}\n```\n'
     seen = set()
+    try:                                                    # (2.32.2) every instrument you have, not only the known synths
+        probes = vsthost._probes()
+    except Exception:
+        probes = {}
     for pl in plugins:
         name = (pl.get('name') if isinstance(pl, dict) else str(pl)) or ''
         path = pl.get('path') if isinstance(pl, dict) else None
         low = name.lower()
-        if not path or not any(k in low for k in REPORT_SYNTHS) or low in seen or pl.get('is_effect'):
+        kind = probes.get(path, {})
+        wanted_ = any(k in low for k in REPORT_SYNTHS) or kind.get('inst') or any(m['match'](path) for m in vstrigs.PLAYERS.values())
+        if not path or not wanted_ or low in seen or pl.get('is_effect') or (kind.get('ok') and not kind.get('inst')):
             continue
         seen.add(low)
         try:
@@ -359,8 +365,10 @@ def synth_params(limit=400):
         out.append(f'== {name}  ({os.path.splitext(os.path.basename(path))[1]}, {len(params)} parameters)')
         for prm in params[:limit]:
             ch = prm.get('choices') or []
-            out.append(f"{prm.get('name') or prm.get('attr')}" + (f"  [{' | '.join(ch[:12])}]" if ch else ''))
+            nm_ = f"{prm.get('name') or prm.get('attr')}"
+            many = 40 if re.search(r'program|preset|patch|instrument|articulation', nm_, re.I) else 12   # factory sound lists
+            out.append(nm_ + (f"  [{' | '.join(ch[:many])}]" if ch else ''))
     if len(out) == 1:
-        out.append('(none of OB-Xf, Odin 2, Monique, Six Sines, Surge XT, Dexed, Vital or TAL-NoiseMaker found)')
+        out.append('(no instrument plugins found - is VST support installed? 🎹 My plugins → Install VST support)')
     text = redact('\n'.join(out))
-    return '```\n' + text[:60000] + '\n```\n'
+    return '```\n' + text[:150000] + '\n```\n'

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.32.2
+See which parts really played through your plugins.
+
+- **🎛 Played by plugins** under every song: each part that was played by a plugin, and which one, e.g. *bass → Ample Bass · Electric bass*, *chords → TAL-NoiseMaker · Juno pad*.
+  - A part whose plugin failed isn't listed. It shows in the ⚠ warnings with the reason, and that part used the built-in sound.
+  - Remembered for re-used (cached) parts too, so a quick re-preview still shows the right plugins.
+- **🎛 No plugins used in this song**, when none were, and why: VST support not installed, no plugins installed, the Synth engine selected, every plugin failed, or none of your plugins suits this genre's parts.
+- **🩺 Report a problem → 📋 Copy synth parameter list** now covers every instrument plugin you have, not only 8 known synths, including the full factory program list. Paste it so sounds can be written for your exact plugins.
+
 ## 2.32.1
 Direct download links for every plugin, to copy into Firefox (or any browser).
 

@@ -538,6 +538,7 @@ def generate(opts, outdir, outputs=('wav',), preview=False, log=print, progress=
         info['plugins'] = {k: v['picks'] for k, v in song['plugin_recs'].items()}
     if getattr(r, 'vst_failures', None):
         info['warnings'] = r.vst_failures
+    info.update(plugin_report(song, r, opts))
     if song['st'].get('orch_note'):
         info['orch_note'] = song['st']['orch_note']
     from . import drumkits
@@ -712,3 +713,36 @@ def audition(inst=None, role='lead', kit=None, voice=None, bpm=124, midi=None, d
             return fh.read()
     finally:
         os.remove(path)
+
+
+def plugin_report(song, r, opts):
+    """(2.32.2) Which parts really played through a plugin (and which plugin), or why none did - shown under the song."""
+    ok = {k: v for k, v in (getattr(r, 'vst_ok', None) or {}).items() if v}
+    layer = {t['name']: t['layer'] for t in song['st']['tracks']}
+    used = [dict(part=k, layer=layer.get(k, k), plugin=v) for k, v in ok.items()]
+    out = dict(plugins_used=used)
+    if used:
+        return out
+    why = None
+    try:
+        from . import vsthost, vstrigs
+        if song['st'].get('rig_error'):
+            why = 'the plugin check failed (' + str(song['st']['rig_error'])[:120] + ')'
+        elif (getattr(opts, 'engine', 'auto') or 'auto') == 'synth':
+            why = 'the Synth engine is selected - plugins and recorded instruments are off'
+        elif not getattr(opts, 'vst_rig', False):
+            why = 'installed plugins are turned off for this song'
+        elif not vsthost.available():
+            if vstrigs.plugins_on_disk():
+                why = 'VST support is not installed yet - 🎹 My plugins → Install VST support'
+            else:
+                why = 'no plugins installed - 🎚 Free synths downloads them'
+        elif getattr(r, 'vst_ok', None):                  # parts were sent to plugins, and every one failed
+            why = 'the plugins failed to play - see the warnings'
+        else:
+            why = 'none of your plugins suits this genre\'s parts - 🎚 Free synths shows what it would use'
+    except Exception as e:                                  # noqa: BLE001 - a report must never break a song
+        why = str(e)[:120]
+    out['plugins_why'] = why
+    return out
+
