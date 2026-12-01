@@ -421,7 +421,7 @@ def add_transitions(sections, evs, fx, tracks, st, opts):
                     evs.append(Ev(snare if k == 0 else name, start + k / sub, 0.25, None, 0.6 + 0.35 * k / n))
         else:                                               # electronic: the fill changes from one transition to the next
             n = beats * sub
-            kind = rnd.choice(['snare', 'snare', 'toms', 'hats', 'gap', 'clap_flam'])
+            kind = rnd.choice(['snare', 'snare', 'hats', 'gap', 'clap_flam'] + ([] if st.get('no_toms') else ['toms']))   # (2.33)
             if kind == 'toms':
                 toms = ensure_toms(st, tracks)
                 for k in range(n):

@@ -624,3 +624,4 @@ GENRE_KIT.update({'singeli': 'cr78', 'tsonga_disco': 'dmx', 'kwaito': '808', 'ba
                   'afro_three_step': 'soft', 'batida': 'punchy', 'tarraxinha': 'phonk808', 'mahraganat': 'hard',
                   'kinshasa_electronics': 'cr78', 'balani_show': '707', 'coupe_decale': 'punchy', 'funana': 'linn',
                   'kuduro_wobble': 'hard', 'shangaan_wobble': '606'})
+GENRE_KIT.update({'flat_beat': '606'})            # (2.33) the TR-606 kick of Flat Beat

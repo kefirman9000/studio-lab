@@ -1,8 +1,8 @@
-# Studio Lab genres (429)
+# Studio Lab genres (431)
 
 Every genre the app can generate, by category: display name, id (used by `--style` and in genre bibles), tempo range and the description the app currently works from.
 
-## Electronic (228)
+## Electronic (230)
 
 ### House & Disco (32)
 
@@ -109,7 +109,7 @@ Every genre the app can generate, by category: display name, id (used by `--styl
 | Vocal Stepper 140 | `vocal_stepper_140` | 138-142 | Vocal stepper 140: half-time dubstep at 140 with soul - a kick on 1 (and often the "and" of 2), the snare on 3, swung hats, a heavy held sub that swells on a slow half-note wobble, minor chord loops that move every bar or two, and chopped vocal phrases thrown into long reverbs and echoes; drops of 16-32 bars, short 8-bar breaks |
 | Wave (ethereal half-time, 808 sub, vocal chops) | `ethereal_wave` | 140-155 | Wave (ethereal half-time): floating, melancholic bass music at 140-155 - a long intro of airy pads and breathy vocal chops with no low end, then the drop: a huge held 808 sub that slides between its notes and carries the whole track, half-time drums with the snare on the 3 and busy trap hats with rolls, washed-out maj7 chords pumping hard against the kick, glassy plucks and chops drifting in a huge reverb; slow harmony that hangs on one or two chords - dreamy, heavy and wide open |
 
-### Drum & Bass, Breaks & Hard (21)
+### Drum & Bass, Breaks & Hard (23)
 
 | Genre | id | BPM | Current description |
 |---|---|---|---|
@@ -121,6 +121,7 @@ Every genre the app can generate, by category: display name, id (used by `--styl
 | Drum & Bass | `dnb` | 170-176 | Drum & bass: two-step breaks at 174, growling reese bass, wide pads |
 | Drum & bass - anthemic (big chords, bouncing bass) | `anthem_dnb` | 172-176 | Anthemic dancefloor drum & bass: a crisp, punchy 174 two-step with ghost snares and a 16th shaker, a round, bouncing mid-bass that kicks its filter open on every note over a clean sub, big bright chords of piano doubled by a wide supersaw, lush strings, a singing (vocal-like) lead and bleepy arps; a keys-and-vocal intro, two 64-bar drops that switch up halfway, a long emotional breakdown where the chords filter down and open again |
 | Electro | `electro` | 125-132 | Electro: robotic 808 funk, FM bass grit, zappy leads |
+| French filter electro (Flat Beat-style) | `flat_beat` | 124-134 | French filter electro (Flat Beat-style, ~130): one catchy analog bassline carries the whole track - a gritty saw + square MS-20-style bass through a squelchy resonant filter, held on each note while an LFO wobbles the filter in the rhythm the line is played in: quick wahs, slow held ones, a neighbour note sliding back to the root, and every 4th bar a tension note whose wobble speeds up or slows down. Every song writes its own line and a little vocal-chop hook, over a four-on-the-floor kick with a syncopated break kick, a dry snare and straight hats. No verse or chorus, no build or drop: the drums, the hook, then the bass, which never stops |
 | Funky breaks / glitch electro | `funky_breaks` | 122-132 | Funky breaks / glitch electro (late-90s big beat & nu-skool breaks): a chopped, swung funk break around 125-130 BPM with stuttered edits, snare rushes and reversed hits, a fat rubbery bass that bends and slides, a warped, gliding synth lead, crunchy palm-muted guitar riffs doubled by the bass, Rhodes stabs - loud, bass-heavy and mono-tight |
 | Hardcore / Gabber | `gabber` | 170-195 | Hardcore / gabber (90s Rotterdam): 170-200 BPM four-on-the-floor of heavily distorted, pitched "gabber" kicks, screeching leads, hoovers and raw, confrontational energy |
 | Hardstyle | `hardstyle` | 148-152 | Hardstyle: distorted pitched kicks, screeching leads, euphoric supersaw melodies |
@@ -134,6 +135,7 @@ Every genre the app can generate, by category: display name, id (used by `--styl
 | Neurofunk (lighter) | `neurofunk_lite` | 172-176 | Neurofunk, lighter and more melodic: the tight 174 two-step and a dark reese, but with clearer chords, a pad underneath and a lead you can hum - less extreme sound design than full neurofunk |
 | Steel breaks (breaks techno / electro, rave breaks) | `steel_breaks` | 138-156 | Steel breaks (breaks techno / electro): a club tool for big systems - tightly programmed, steely breakbeats layered with a hard kick and sharp claps, a heavy mono sub you feel more than hear, a squelchy acid line, one or two dark stabbed chords instead of a progression, filtered noise sweeping through; long DJ intros and outros, a driving, hypnotic body, hard pumping, loud - hypnotic and steely at ~140, or a frantic rave-breaks tool at ~155 with hype-man shouts before the drops |
 | UK hardcore / happy hardcore | `uk_hardcore` | 168-178 | UK hardcore / happy hardcore: 170+ BPM four-on-the-floor, bouncing off-beat octave bass, rolling piano chords, euphoric supersaw leads and big builds into massive major-key drops |
+| Wobble Beat (simple) | `wobble_beat` | 124-140 | Wobble beat (simple): the plainest wobble track there is - one mono bass on long notes that creep up a semitone now and then, its filter wobbling on the beat the whole way through - one steady speed per section (bar or half-bar "wow"s in the verses, beat, 8th or triplet wobbles in the drops) with the odd speed-up at the end of a phrase, on one of many wobble synths (classic wub, talking vowel, reese, wavetable ...), over a dry kick / snare / hats loop. Early-dubstep wobble with a straight beat, nothing else in the way |
 
 ### Hip-Hop, Trap & Phonk (33)
 

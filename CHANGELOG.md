@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.33.0
+Two simple bass-loop genres, a wobble that stays on the beat, and ⧉ Clone for any part.
+
+- **French filter electro (Flat Beat-style)** (new genre, `flat_beat`, 124-134 BPM, minimal French electro):
+  - **The idea:** one catchy analog bassline is the whole track, in the manner of Mr. Oizo's "Flat Beat" (1999). It is modelled on the record, a MIDI transcription of it and its production notes.
+  - **The bass:** a new sound, an MS-20-style saw + square through a squelchy resonant low-pass, overdriven, with short slides. It holds one note per pitch while an LFO wobbles the filter in the rhythm the line is played in. Each note-on in the riff starts a new LFO cycle: quick wahs, slow held ones, and a neighbour note sliding back to the root. Every 4th bar a tension note's wobble speeds up or slows down.
+  - **Original every time:** each song writes its own line, its own little vocal-chop hook and its own key. The record's own bassline and hook are never used.
+  - **Drums:** a four-on-the-floor TR-606 kick with a syncopated break kick, a dry snare, straight hats and a little crunch.
+  - **Arrangement:** the drums, then the hook, then the bass, which never stops. The line is re-rhythmed halfway. No verse or chorus, no build or drop.
+- **Wobble Beat (simple)** (new genre, `wobble_beat`, 124-140): one wobbling bass and a dry beat, nothing else.
+  - **The wobble** is locked to the song's beat grid. It keeps one steady speed per section, changing at most every 8 bars: beat, 8th or triplet in the verses, 8th, 16th or triplet in the drops. The last bar of a 4-bar phrase sometimes speeds up.
+  - **Different wobble synths:** each song picks one - the new MS-20 bass, the classic wub, the talking "yoi", reese, bright, vowel, wavetable or growl.
+- **⧉ Clone a part** (Parts panel, on every melodic part, including second parts like a doubled bass):
+  - **What it does:** adds a copy that plays exactly the same notes on another synth, with the same slides and wobbles, and your song-editor edits to the original.
+  - **Its own row:** "⧉ Clone of …", where you pick its synth, octave, level and effect.
+  - **Fixed along the way:** added parts no longer skip the first half of the first verse. A copy on the same synth an octave up is kept. A clone on a different kind of synth is no longer dropped in club genres.
+- **For genre authors:**
+  - bass-pattern letters `U` / `T` / `D` (a whole tone up, a minor third up, a whole tone down) next to `u` / `d`
+  - `riff_lfo` (a riff's note rhythm read as an LFO)
+  - `lead_fixed` (a genre's own hook)
+  - `no_toms`
+
 ## 2.32.2
 See which parts really played through your plugins.
 

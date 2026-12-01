@@ -1,4 +1,4 @@
-# Studio Lab - technical genre rules (429 genres)
+# Studio Lab - technical genre rules (431 genres)
 
 Generated from the code (`sgcore/styles.py` and friends) - this is exactly what the generator follows. Every genre lists its tempo, scales, feel, song form, patterns, sounds and mix.
 
@@ -3364,6 +3364,56 @@ UK hardcore / happy hardcore: 170+ BPM four-on-the-floor, bouncing off-beat octa
   - lead (lead): `supersaw_lead` -18 dB · rev=0.3 · dly=0.3 · sc=0.5 · alternatives ['hoover', 'leadsaw', 'vox', 'hardlead', 'leadsaw_soft', 'leadsaw_octave']
 - **Mix** {'lufs': -8.0, 'air': 2.0, 'low': 1.0} · reverb 2.0 · sc_depth 0.45
 - **Other rules** {'sc_release': 0.45, 'delay_beats': 0.75, 'kit_override': {}, 'snare_tracks': ['clap'], 'bass_gate': 0.92, 'chord_center': 64, 'strum': 0.0, 'voicing': 'close', 'lead_oct': 5, 'fill': True, 'ghosts': False, 'trap_hats': False, 'kick_track': 'kick', 'suggest': ''}
+
+### French filter electro (Flat Beat-style) (`flat_beat`)
+
+French filter electro (Flat Beat-style, ~130): one catchy analog bassline carries the whole track - a gritty saw + square MS-20-style bass through a squelchy resonant filter, held on each note while an LFO wobbles the filter in the rhythm the line is played in: quick wahs, slow held ones, a neighbour note sliding back to the root, and every 4th bar a tension note whose wobble speeds up or slows down. Every song writes its own line and a little vocal-chop hook, over a four-on-the-floor kick with a syncopated break kick, a dry snare and straight hats. No verse or chorus, no build or drop: the drums, the hook, then the bass, which never stops
+
+- **Tempo** 124-134 BPM · **scales** minor · swing 0.52 (unit 16) · humanise 0.006
+- **Progressions** {'minor': [[0, 0, 0, 0]]} · chord_bars 1 · chord size 3
+- **Song form** `flat_beat`: intro 16 [kick, snare, top] -> intro 8 [kick, lead, snare, top] -> verse 16 [bass, kick, lead, snare, top] (crash) -> verse 8 [bass, kick, snare, top] -> verse 32 [bass, kick, lead, snare, top] (riff_alt, crash) -> verse 32 [bass, kick, lead, snare, top] -> outro 8 [bass, kick, snare, top] (fade) · form_scale 1
+- **Drums** **kick** `X.x.X...X.x.X...` / `X.x.X...X.x.X...` / `X.x.X...X.x.X..x`; **snare** `....X.......X...` / `....X....x..X...`; **chat** `x.x.x.x.x.x.x.x.`; **rim** `.........x..x...`; **cowbell808** `................` / `................` / `................` / `....x.x.x.x..x..`
+- **Drum kit** 606 · preset `606`
+- **Bass** `R...R.R...R-..d.` / `R...R.R...R-..d.` / `R...R.R...R-..d.` / `U---U---U.U.UUUU` · mode `pattern` · lowest note 28
+- **Chord rhythm** `x.....x...x.....` / `x..x......x.....`
+- **Arp** {'rate': 4, 'mode': 'up', 'oct': 4, 'prob': 0.8}
+- **Lead rhythm** `x-------x-------` / `x---x---x---x---` / `x-------........`
+- **Build-ups** default `(category default)` · choices ['none'] · transitions ['none', 'none', 'none', 'crash']
+- **Traits** arrangement `verse_chorus_pop` · density `sparse` · feel `tight_swing` · melody `long_lyrical` · bass `rolling_groove` · drop `long_build` · variation `sectional` · culture `uk_soundsystem` · texture `dry_and_upfront` · rhythm `straight_16ths` · harmony `static_vamp` · energy `peaks_and_valleys`
+- **Instruments**
+  - kick (kick): `kick` -12 dB
+  - snare (snare): `snare` -15 dB · rev=0.08
+  - chat (top): `chat` -28 dB · pan=0.1
+  - rim (top): `rim` -30 dB · pan=0.25
+  - cowbell808 (top): `cowbell808` -31 dB · pan=-0.2
+  - bass (bass): `flatbass` -10 dB
+  - lead (lead): `housevox` -20 dB · pan=-0.1 · rev=0.2 · dly=0.25 · alternatives ['vox', 'formantchop']
+- **Mix** {'lufs': -10.0, 'air': 0.0, 'low': 1.2, 'tone': [0.0, -3.8, -9.9, -17.0, -19.1, -18.4, -14.5, -10.4, -15.0], 'tone_amount': 0.6} · reverb 0.6 · sc_depth 0.0
+- **Other rules** {'sc_release': 0.45, 'delay_beats': 0.75, 'kit_override': {'kick': {'pitch': 56, 'decay': 4, 'drive': 1.0, 'punch': 90}, 'snare': {'tone': 200, 'snap': 1.4, 'decay': 9}}, 'snare_tracks': ['snare'], 'bass_gate': 0.97, 'chord_center': 64, 'strum': 0.0, 'voicing': 'close', 'lead_oct': 5, 'fill': False, 'ghosts': False, 'trap_hats': False, 'kick_track': 'kick', 'suggest': '', 'exact_pools': True, 'exact_form': True, 'own_progs': True, 'riff_alt': ['R...O.R...R-..d.', 'R...O.R...R-..d.', 'R...O.R...R-..d.', 'U---U---U.U.UUUU'], 'riff_lfo': True, 'riff_gen': True, 'bass_cycle': True, 'riff_accent': False, 'riff_glide': 0.9, 'riff_locked': True, 'lead_fixed': [[(0, 2, 12), (6, 2, 10), (12, 3, 7)], [(2, 2, 12), (8, 2, 15), (14, 2, 12)]], 'lead_fixed_lo': 55, 'no_toms': True, 'parent': 'big_beat'}
+
+### Wobble Beat (simple) (`wobble_beat`)
+
+Wobble beat (simple): the plainest wobble track there is - one mono bass on long notes that creep up a semitone now and then, its filter wobbling on the beat the whole way through - one steady speed per section (bar or half-bar "wow"s in the verses, beat, 8th or triplet wobbles in the drops) with the odd speed-up at the end of a phrase, on one of many wobble synths (classic wub, talking vowel, reese, wavetable ...), over a dry kick / snare / hats loop. Early-dubstep wobble with a straight beat, nothing else in the way
+
+- **Tempo** 124-140 BPM · **scales** minor, phrygian · swing 0.53 (unit 16) · humanise 0.004
+- **Progressions** {'minor': [[0, 0, 0, 0]], 'phrygian': [[0, 0, 0, 0]]} · chord_bars 1 · chord size 3
+- **Song form** `wobble_beat`: intro 8 [kick, snare, top] -> verse 16 [bass, kick, snare, top] (crash) -> break 8 [bass, top] (alt) -> drop 16 [bass, kick, snare, top] (drop) -> break 4 [kick, snare, top] -> drop 16 [bass, kick, snare, top] (drop, crash) -> outro 8 [bass, kick, top] (fade) · form_scale 1
+- **Drums** **kick** `X.........X.....` / `X.....x...X.....` / `X..x......X..x..`; **snare** `....X.......X...` / `....X.......X...` / `....X.......X..x`; **chat** `x.x.x.x.x.x.x.x.` / `x.xxx.x.x.xxx.x.`; **ohat** `..............x.` / `................`
+- **Drum kit** (synth preset) · preset `punchy`
+- **Bass** `R---------------` / `R-------u-------` / `R---------------` / `U-------u-------` · mode `pattern` · lowest note 28
+- **Chord rhythm** `x.....x...x.....` / `x..x......x.....`
+- **Arp** {'rate': 4, 'mode': 'up', 'oct': 4, 'prob': 0.8}
+- **Lead rhythm** `x-------x-------` / `x---x---x---x---` / `x-------........`
+- **Build-ups** default `(category default)` · choices ['filter', 'drumless', 'pause', 'none'] · transitions ['gap', 'none', 'none', 'crash']
+- **Traits** arrangement `verse_chorus_pop` · density `sparse` · feel `tight_swing` · melody `long_lyrical` · bass `rolling_groove` · drop `long_build` · variation `sectional` · culture `uk_soundsystem` · texture `dry_and_upfront` · rhythm `swung_16ths` · harmony `static_vamp` · energy `peaks_and_valleys`
+- **Instruments**
+  - kick (kick): `kick` -12 dB
+  - snare (snare): `snare` -15 dB · rev=0.1
+  - chat (top): `chat` -28 dB · pan=0.1
+  - ohat (top): `ohat` -31 dB · pan=-0.15
+  - bass (bass): `flatbass` -11 dB · alternatives ['wobble', 'yoiwob', 'slowwob', 'darkwob', 'reesewob', 'brightwob', 'vowelwob', 'tablewob', 'talkgrowl']
+- **Mix** {'lufs': -10.0, 'air': 0.3, 'low': 1.4, 'tone': [0.0, -3.8, -9.9, -17.0, -19.1, -18.4, -14.5, -10.4, -15.0], 'tone_amount': 0.35} · reverb 0.6 · sc_depth 0.0
+- **Other rules** {'sc_release': 0.45, 'delay_beats': 0.75, 'kit_override': {'kick': {'pitch': 56, 'decay': 4, 'drive': 1.0, 'punch': 90}, 'snare': {'tone': 200, 'snap': 1.4, 'decay': 9}}, 'snare_tracks': ['snare'], 'bass_gate': 0.97, 'chord_center': 64, 'strum': 0.0, 'voicing': 'close', 'lead_oct': 5, 'fill': False, 'ghosts': False, 'trap_hats': False, 'kick_track': 'kick', 'suggest': '', 'exact_pools': True, 'exact_form': True, 'own_progs': True, 'riff_alt': None, 'riff_lfo': True, 'riff_gen': True, 'bass_cycle': True, 'riff_accent': False, 'riff_glide': 0.5, 'riff_locked': True, 'lead_fixed': [[(0, 2, 12), (6, 2, 10), (12, 3, 7)], [(2, 2, 12), (8, 2, 15), (14, 2, 12)]], 'lead_fixed_lo': 55, 'no_toms': True, 'parent': 'flat_beat', 'roots': [2, 9, 4, 7, 5, 0], 'riff_moves': None, 'riff_alt_moves': None, 'riff_wobble_rates': {'calm': [1, 1, 0.5, 0.6666666666666666], 'busy': [0.5, 0.5, 0.25, 0.3333333333333333, 0.6666666666666666]}, 'riff_wobble_all': True, 'riff_wobble_fills': [[0.5, 0.5, 0.25, 0.25], [0.5, 0.5, 0.16666666666666666, 0.16666666666666666], [1, 1, 0.25, 0.125], [0.3333333333333333, 0.3333333333333333, 0.25, 0.25], [0.5, 0.25, 0.25, 0.125]], 'riff_fill_prob': 0.5, 'riff_keep_pattern': True}
 
 ## Hip-Hop, Trap & Phonk
 

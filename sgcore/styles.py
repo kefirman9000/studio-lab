@@ -13960,3 +13960,96 @@ AFRO_LEAD_EARLY = ('afrobeats', 'amapiano', 'bass_amapiano', 'afro_house', 'gqom
                    'mahraganat', 'kinshasa_electronics', 'balani_show', 'coupe_decale', 'funana', 'kuduro_wobble',
                    'shangaan_wobble')
 
+
+
+# ---- (2.33) simple bass-loop genres: one mono analog bass IS the song, over a plain beat. Modelled on Mr. Oizo's
+# "Flat Beat" (1999, 129 BPM, F Communications): one catchy 8-bar MS-20 bassline carries the whole track - the variety
+# comes from its articulation (short notes, long growls, slides) and where its resonant filter sits in each bar, over a
+# swung, dry TR-606 / breakbeat groove; no verse / chorus, no build or drop - parts come and go around one groove.
+# The record is dark and bass-heavy (measured 9-band tone of a reference copy).
+FLAT_TONE = [0.0, -3.8, -9.9, -17.0, -19.1, -18.4, -14.5, -10.4, -15.0]
+# (2.33) the arrangement as sequenced in a full-length MIDI transcription (122 bars at 130): the drums alone, the vocal
+# hook comes in, then the bass - which never stops again; the 'variation' is the riff with its low F added
+FORMS['flat_beat'] = [('intro', 16, {'kick', 'snare', 'top'}, {}),                               # the drum loop alone
+                      ('intro', 8, {'kick', 'snare', 'top', 'lead'}, {}),                          # the vocal hook comes in
+                      ('verse', 16, {'kick', 'snare', 'top', 'bass', 'lead'}, {'crash': True}),    # the bassline enters
+                      ('verse', 8, {'kick', 'snare', 'top', 'bass'}, {}),                          # bass and beat alone
+                      ('verse', 32, {'kick', 'snare', 'top', 'bass', 'lead'}, {'riff_alt': True, 'crash': True}),
+                      ('verse', 32, {'kick', 'snare', 'top', 'bass', 'lead'}, {}),
+                      ('outro', 8, {'kick', 'snare', 'top', 'bass'}, {'fade': True})]
+FORMS['wobble_beat'] = [('intro', 8, {'kick', 'snare', 'top'}, {}),
+                        ('verse', 16, {'kick', 'snare', 'top', 'bass'}, {'crash': True}),
+                        ('break', 8, {'top', 'bass'}, {'alt': True}),
+                        ('drop', 16, {'kick', 'snare', 'top', 'bass'}, {'drop': True}),
+                        ('break', 4, {'kick', 'snare', 'top'}, {}),
+                        ('drop', 16, {'kick', 'snare', 'top', 'bass'}, {'drop': True, 'crash': True}),
+                        ('outro', 8, {'kick', 'top', 'bass'}, {'fade': True})]
+# the bassline: every song writes its own (flatbeat.gen_riff) in the record's manner - bars on the root with a
+# neighbour note sliding back, a tension bar every 4th bar - and the notes' rhythm is read as the bass's LFO
+# (riff_as_lfo): one held note per pitch, a new LFO cycle at every note-on. These are only the fallback line / hook.
+FLAT_RIFFS = ['R...R.R...R-..d.', 'R...R.R...R-..d.', 'R...R.R...R-..d.', 'U---U---U.U.UUUU']
+FLAT_ALT = ['R...O.R...R-..d.', 'R...O.R...R-..d.', 'R...O.R...R-..d.', 'U---U---U.U.UUUU']
+FLAT_HOOK = [[(0, 2, 12), (6, 2, 10), (12, 3, 7)], [(2, 2, 12), (8, 2, 15), (14, 2, 12)]]
+# (2.33) Wobble Beat's wobble: one steady speed per section (beats per LFO cycle), calmer in verses / breaks, busier in
+# drops, and the occasional fill on the last bar of a 4-bar phrase - one speed per beat of that bar
+# ("too slow" at half-bar / bar speeds: verses now wobble on the beat, in 8ths or triplets; drops in 8ths, 16ths, triplets)
+WOBBLE_RATES = dict(calm=[1, 1, 0.5, 2 / 3], busy=[0.5, 0.5, 0.25, 1 / 3, 2 / 3])
+WOBBLE_FILLS = [[0.5, 0.5, 0.25, 0.25], [0.5, 0.5, 1 / 6, 1 / 6], [1, 1, 0.25, 0.125], [1 / 3, 1 / 3, 0.25, 0.25],
+                [0.5, 0.25, 0.25, 0.125]]
+# the drums as sequenced in the transcription: a four-on-the-floor kick with a second, syncopated break kick, the
+# snare on 2 and 4 (sometimes one more just before 4), straight 8th hats, a percussion hit late in the bar
+FLAT_DRUMS = {'kick': ['X.x.X...X.x.X...', 'X.x.X...X.x.X...', 'X.x.X...X.x.X..x'],
+              'snare': ['....X.......X...', '....X....x..X...'],
+              'chat': ['x.x.x.x.x.x.x.x.'],
+              'rim': ['.........x..x...'],
+              'cowbell808': ['................', '................', '................', '....x.x.x.x..x..']}
+derive('flat_beat', 'big_beat', 'Electronic',
+       'French filter electro (Flat Beat-style, ~130): one catchy analog bassline carries the whole track - a gritty saw + '
+       'square MS-20-style bass through a squelchy resonant filter, held on each note while an LFO wobbles the filter in '
+       'the rhythm the line is played in: quick wahs, slow held ones, a neighbour note sliding back to the root, and '
+       'every 4th bar a tension note whose wobble speeds up or slows down. Every song writes its own line and a little '
+       'vocal-chop hook, over a four-on-the-floor kick with a syncopated break kick, a dry snare and straight hats. No '
+       'verse or chorus, no build or drop: the drums, the hook, then the bass, which never stops',
+       'French filter electro (Flat Beat-style)', exact_pools=True, exact_form=True, form='flat_beat',
+       drop_tracks=('chords', 'pad', 'arp', 'crash'),
+       tracks=[T('kick', 'kick', 'kick', db=-12, drive=0.2, crush=0.1), T('snare', 'snare', 'snare', rev=0.08, db=-15, crush=0.2),
+               T('chat', 'top', 'chat', pan=0.1, db=-28, crush=0.15), T('rim', 'top', 'rim', pan=0.25, db=-30),
+               T('cowbell808', 'top', 'cowbell808', pan=-0.2, db=-31),
+               T('bass', 'bass', 'flatbass', db=-10, p=dict(saw=0.9, decay=0.3, sustain=0.85, res=0.82, drive=2.0, sub=0.3,
+                                                             lo=220, hi=3800, snap=0, lfo=1.0)),
+               T('lead', 'lead', 'housevox', rev=0.2, dly=0.25, pan=-0.1, db=-20)],
+       bpm=(124, 134), scales=['minor'], swing=0.52, human=0.006, kit='606',
+       progs={'minor': [[0, 0, 0, 0]]}, own_progs=True, chord_bars=1,
+       drums=FLAT_DRUMS, snare_tracks=['snare'], fill=False, sc_depth=0.0, reverb=0.6,
+       bass=FLAT_RIFFS, riff_alt=FLAT_ALT, riff_lfo=True,     # the riff's note rhythm IS the LFO (see riff_as_lfo)
+       riff_gen=True,                                   # ... but every song writes its own line and hook (flatbeat.gen_riff)
+       bass_cycle=True, bass_lo=28, bass_gate=0.97, riff_accent=False, riff_glide=0.9, riff_locked=True,
+       lead_fixed=FLAT_HOOK, lead_fixed_lo=55,
+       no_toms=True, build_family=['none'], transition_moves=['none', 'none', 'none', 'crash'],
+       kit_override={'kick': {'pitch': 56, 'decay': 4, 'drive': 1.0, 'punch': 90}, 'snare': {'tone': 200, 'snap': 1.4, 'decay': 9}},
+       master=dict(lufs=-10.0, air=0.0, low=1.2, tone=FLAT_TONE, tone_amount=0.6),
+       pools=dict(bass=['flatbass'], lead=['housevox', 'vox', 'formantchop']))
+
+derive('wobble_beat', 'flat_beat', 'Electronic',
+       'Wobble beat (simple): the plainest wobble track there is - one mono bass on long notes that creep up a semitone '
+       'now and then, its filter wobbling on the beat the whole way through - one steady speed per section (bar or '
+       'half-bar "wow"s in the verses, beat, 8th or triplet wobbles in the drops) with the odd speed-up at the end of a '
+       'phrase, on one of many wobble synths (classic wub, talking vowel, reese, wavetable ...), over a dry '
+       'kick / snare / hats loop. Early-dubstep wobble with a straight beat, nothing else in the way',
+       'Wobble Beat (simple)', exact_pools=True, exact_form=True, form='wobble_beat',
+       bpm=(124, 140), roots=[2, 9, 4, 7, 5, 0], scales=['minor', 'phrygian'], progs={'minor': [[0, 0, 0, 0]], 'phrygian': [[0, 0, 0, 0]]},
+       riff_moves=None, riff_alt=None, riff_alt_moves=None, swing=0.53, human=0.004, kit='punchy',
+       drums={'kick': ['X.........X.....', 'X.....x...X.....', 'X..x......X..x..'], 'snare': [BACKBEAT, BACKBEAT, '....X.......X..x'],
+              'chat': ['x.x.x.x.x.x.x.x.', 'x.xxx.x.x.xxx.x.'], 'ohat': ['..............x.', '................']},
+       build_family=['filter', 'drumless', 'pause', 'none'], transition_moves=['gap', 'none', 'none', 'crash'],
+       bass=['R---------------', 'R-------u-------', 'R---------------', 'U-------u-------'],
+       # (2.33) "more wobble": the bass wobbles in every section, the LFO sweeping the whole filter (dark to wide open)
+       # (2.33) steady and on the beat: one wobble speed per section, an occasional speed-up fill, any wobble synth
+       riff_wobble_rates=WOBBLE_RATES, riff_wobble_all=True, riff_wobble_fills=WOBBLE_FILLS, riff_fill_prob=0.5,
+       riff_keep_pattern=True, riff_glide=0.5,
+       tracks=[T('kick', 'kick', 'kick', db=-12, drive=0.15), T('snare', 'snare', 'snare', rev=0.1, db=-15),
+               T('chat', 'top', 'chat', pan=0.1, db=-28), T('ohat', 'top', 'ohat', pan=-0.15, db=-31),
+               T('bass', 'bass', 'flatbass', db=-11, p=dict(snap=0, lfo=1.0, lo=170, hi=5000, res=0.84))],
+       master=dict(lufs=-10.0, air=0.3, low=1.4, tone=FLAT_TONE, tone_amount=0.35),
+       pools=dict(bass=['flatbass', 'wobble', 'yoiwob', 'slowwob', 'darkwob', 'reesewob', 'brightwob', 'vowelwob',
+                        'tablewob', 'talkgrowl']))    # a different wobble synth from song to song

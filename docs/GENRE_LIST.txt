@@ -1,9 +1,9 @@
-STUDIO LAB - ALL 429 GENRES  (version 2.28.0)
+STUDIO LAB - ALL 431 GENRES  (version 2.33.0)
 Grouped as in the app: tab > group. [id] = the name for the command line, e.g.  python studiolab.py generate --style bhajan
-* = new in 2.28
+* = new in 2.33
 
 ========================================================================
-ELECTRONIC  (228)
+ELECTRONIC  (230)
 ========================================================================
 
 House & Disco  (32)
@@ -102,7 +102,7 @@ Dubstep, Garage & Bass  (29)
     Speed garage  [speed_garage]
     Midtempo bass  [midtempo_bass]
 
-Drum & Bass, Breaks & Hard  (21)
+Drum & Bass, Breaks & Hard  (23)
     Drum & Bass  [dnb]
     Steel breaks (breaks techno / electro, rave breaks)  [steel_breaks]
     Liquid DnB  [liquid_dnb]
@@ -123,6 +123,8 @@ Drum & Bass, Breaks & Hard  (21)
     electro  [electro]
     Funky breaks / glitch electro  [funky_breaks]
     Big beat  [big_beat]
+    French filter electro (Flat Beat-style)  [flat_beat]
+    Wobble Beat (simple)  [wobble_beat]
     UK hardcore / happy hardcore  [uk_hardcore]
 
 Hip-Hop, Trap & Phonk  (33)

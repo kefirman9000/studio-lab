@@ -158,6 +158,7 @@
 "field_ambient": {"drums": {"kick": 1.0, "rim": 1.0, "shaker": 1.0, "woodblock": 1.0}, "inkey": 1.0},
 "film_piano": {"drums": {}, "inkey": 0.966},
 "flamenco_rumba": {"drums": {"cajon": 1.0, "cajon_slap": 0.997, "palmas": 0.99}, "inkey": 1.0},
+"flat_beat": {"drums": {"chat": 0.981, "cowbell808": 1.0, "kick": 1.0, "rim": 1.0, "snare": 1.0}, "inkey": null},
 "folk": {"drums": {"kick": 1.0, "shaker": 1.0, "tamb": 1.0}, "inkey": 0.93},
 "folk_jam": {"drums": {"kick": 1.0, "shaker": 0.987, "snare": 0.984, "tamb": 0.987}, "inkey": 1.0},
 "footwork": {"drums": {"chat": 0.938, "clap": 0.961, "kick": 1.0, "rim": 0.95, "tom": 1.0}, "inkey": 0.995},
@@ -426,6 +427,7 @@
 "western": {"drums": {"kick": 1.0, "snare": 0.986, "tom": 0.972, "woodblock": 0.986}, "inkey": 0.962},
 "western_swing": {"drums": {"kick": 1.0, "ride": 0.986, "snare": 0.984}, "inkey": 1.0},
 "witch_house": {"drums": {"chat": 0.971, "clap": 1.0, "kick": 1.0, "ohat": 1.0, "snare": 1.0}, "inkey": 1.0},
+"wobble_beat": {"drums": {"chat": 0.984, "kick": 1.0, "ohat": 1.0, "snare": 0.967}, "inkey": null},
 "wonder": {"drums": {}, "inkey": 1.0},
 "wonky_beats": {"drums": {"chat": 0.991, "kick": 1.0, "rim": 0.99, "snare": 0.952}, "inkey": 0.982}
 }

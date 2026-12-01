@@ -233,7 +233,7 @@ def section_dynamics(evs, sections, st, opts, tracks):
     Returns the number of notes moved / removed (0 when off)."""
     if st.get('category') != 'Electronic' or st.get('composer') or getattr(opts, 'section_dynamics', 'auto') == 'off':
         return 0
-    layers = {n for n, t in tracks.items() if t.get('double_of')}
+    layers = {n for n, t in tracks.items() if t.get('double_of') and not t.get('extra')}   # (2.33) your clones / added parts stay
     hit = {n for n, t in tracks.items() if t.get('layer') in ('kick', 'bass', 'lead') and not t.get('double_of')}
     if not any(s['opts'].get('drop') or s['name'] in LIFT_SECTIONS for s in sections):
         return 0

@@ -1307,6 +1307,11 @@ def compose(opts):
     rnd_c = prng('chords', 5)         # chord rhythms, arps, voicing choices
     st = resolve_style(opts, random.Random(opts.seed * 7 + 3), mood)
     st = _traits.apply_style(st, opts, opts.style)
+    if st.get('riff_gen'):                               # (2.33) Flat Beat-style: this song's own bassline and hook
+        from . import flatbeat as _fb                    # (a module alias: compose has its own gen_riff for guitar riffs)
+        st['bass'], st['riff_alt'] = _fb.gen_riff(prng('bass', 41))
+        if st.get('lead_fixed'):
+            st['lead_fixed'] = _fb.gen_hook(prng('melody', 42))
     if not st.get('composer'):                           # through-composed scores keep their exact orchestration
         st = apply_variety(st, opts, random.Random(opts.seed * 7919 + 17))
         from .evolve import song_variations
@@ -1326,7 +1331,7 @@ def compose(opts):
     from . import fxrig
     fxrig.plan(st, opts.style, bool(getattr(opts, 'vst_rig', False)))
     by_name = {t['name']: t for t in st['tracks']}
-    st['tracks'] = [t for t in st['tracks'] if not (t.get('double_of') and not t.get('keep_inst')
+    st['tracks'] = [t for t in st['tracks'] if not (t.get('double_of') and not t.get('keep_inst') and not t.get('extra')
                                                     and by_name.get(t['double_of'], {}).get('inst') == t['inst'])]
     energy = float(opts.energy)
     cx = float(opts.complexity)
@@ -1680,6 +1685,8 @@ def compose(opts):
                 L = max(16, len(riff_pat) // 16 * 16)              # (1.96: over a 2- or 4-bar phrase)
                 pchoice[kick_name] = ''.join('X' if c not in '.-' else '.' for c in riff_pat[:L]).ljust(L, '.')
         prev_bass = None
+        prev_riff = None                                      # (2.33) the riff's last note, for its slides
+        riff_rate, riff_fill = None, None                     # (2.33) this section's wobble speed and fill bar
         for b in range(nbars):
             bar = bar0 + b
             beat0 = bar * 4
@@ -1763,7 +1770,8 @@ def compose(opts):
                 elif inst == 'acid' and mode == 'pattern':
                     mode = 'acid'
                 elif inst in ('wobble', 'riddim', 'dnbwob', 'vowelwob', 'multiwob', 'tablewob', 'chopwob', 'darkwob', 'subwob', 'fmgrowl', 'talkgrowl', 'metalbass',
-                              'slowwob', 'yoiwob', 'sweepwob', 'reesewob', 'sleepersub', 'brightwob', 'tearwob', 'divesub', 'pitchgrowl') and mode == 'pattern':
+                              'slowwob', 'yoiwob', 'sweepwob', 'reesewob', 'sleepersub', 'brightwob', 'tearwob', 'divesub', 'pitchgrowl') and mode == 'pattern' \
+                        and not st.get('riff_keep_pattern'):   # (2.33) Wobble Beat: wobble synths play the riff
                     mode = 'wobble'
                 if getattr(opts, 'bass_rhythm', None) == 'kick' and mode not in ('walk', '808'):
                     mode = 'kick'
@@ -1850,7 +1858,14 @@ def compose(opts):
                             evs.append(Ev('bass', beat0 + q - 1 / 3, 0.28, notes[q - 1], 0.55))
                 else:
                     gate = st.get('bass_gate', 0.92)
-                    bp_ = st['bass'][b % len(st['bass'])] if st.get('bass_cycle') else bass_pat   # boogie: up one bar, down the next
+                    rset = st['bass']                               # (2.33) a 'variation' section plays the line's re-rhythmed
+                    mset = st.get('riff_moves')                     # version; each bar can carry its own filter moves
+                    if opts_s.get('riff_alt') and st.get('riff_alt'):
+                        rset, mset = st['riff_alt'], st.get('riff_alt_moves')
+                    bp_ = rset[b % len(rset)] if st.get('bass_cycle') else bass_pat   # boogie: up one bar, down the next
+                    bar_moves = mset[b % len(mset)] if (mset and st.get('bass_cycle')) else None
+                    note_i = 0
+                    first_note = True
                     for step, l, c in parse_rhythm(bp_):
                         if S >= 0.6 and c in 'OFA':                 # simple: the bass stays on the root
                             m = root
@@ -1864,6 +1879,8 @@ def compose(opts):
                             m = root + 1
                         elif c == 'd':                              # chromatic lower neighbour (a half step down)
                             m = root - 1
+                        elif c in 'UTD':                            # (2.33) chromatic crawl: a whole step up, a minor
+                            m = root + {'U': 2, 'T': 3, 'D': -2}[c]  # third up, a whole step down (Flat Beat's riff)
                         elif c == 'A':
                             tgt = fold(key.deg(nxt, 2), lo)
                             if rnd_b.random() < 0.4:                     # a step into the next chord - now and then
@@ -1872,7 +1889,41 @@ def compose(opts):
                                 m = rnd_b.choice([fold(key.deg(chord + 4, 2), lo), root + 12, root])
                         else:
                             m = root
-                        evs.append(Ev('bass', beat0 + step / 4, l / 4 * gate, m, rnd_b.uniform(0.85, 1.0)))
+                        if st.get('riff_accent'):                   # (2.33) the bar's first note snaps the filter
+                            vb = 1.0 if first_note else rnd_b.uniform(0.62, 0.8)   # fully open, the later ones half as far
+                        else:
+                            vb = rnd_b.uniform(0.85, 1.0)
+                        gl = None
+                        if st.get('riff_glide') and prev_riff is not None and prev_riff != m and abs(prev_riff - m) <= 3 \
+                                and rnd_b.random() < float(st['riff_glide']):
+                            gl = prev_riff                          # slide up / down from the note before
+                        wr = st.get('riff_wobble_rates')            # (2.33) the wobble: steady and on the beat
+                        big_ = opts_s.get('drop') or sname in BIG_SECTIONS
+                        md = None
+                        if wr and (st.get('riff_wobble_all') or big_):
+                            pal = (wr.get('busy' if big_ else 'calm') or wr.get('busy') or [1]) if isinstance(wr, dict) else wr
+                            if riff_rate is None or riff_rate[0] != b // 8:      # one rate per section (re-picked every 8 bars)
+                                riff_rate = (b // 8, rnd_b.choice(pal))
+                            rates = [riff_rate[1]]
+                            fills = st.get('riff_wobble_fills')
+                            if fills and big_ and b % 4 == 3:                     # now and then the phrase's last bar speeds up
+                                if riff_fill is None or riff_fill[0] != b:
+                                    riff_fill = (b, rnd_b.choice(fills) if rnd_b.random() < float(st.get('riff_fill_prob', 0.5)) else None)
+                                if riff_fill[1]:
+                                    rates = list(riff_fill[1][int(step // 4):]) or rates
+                            if inst == 'flatbass':                                # locked to the song's beat grid
+                                md = 'lfo:' + ','.join(f'{x:.4g}' for x in rates) + f':{(beat0 + step / 4) % 4:.4g}'
+                            else:                                                 # other wobble synths: one speed a note
+                                md = rates[0]                                     # (their notes start on the beat)
+                        if bar_moves:                               # this note's filter move (dark->bright, growl, blip ...)
+                            mv = bar_moves[min(note_i, len(bar_moves) - 1)]
+                            md = f'fm:{mv}:{(beat0 + step / 4) % 4:.4g}'
+                            if mv == 'aggr' and prev_riff is not None and prev_riff != m and abs(prev_riff - m) <= 3:
+                                gl = prev_riff                      # the sustained note glides in
+                        evs.append(Ev('bass', beat0 + step / 4, l / 4 * gate, m, vb, gl, md))
+                        prev_riff = m
+                        first_note = False
+                        note_i += 1
                     pp = bass_pass(sname_style, st)
                     if pp and nxt != chord and b % cb == cb - 1 and rnd_bp.random() < pp:
                         tgt = fold(key.deg(nxt, 2), lo)        # a scale step leading into the next chord's root
@@ -2226,6 +2277,10 @@ def compose(opts):
     st['_four'] = groove_family(st) == 'four'           # (2.29) four-on-the-floor club basslines don't phrase on 'auto'
     st['bass_phrases'] = _ev.bass_phrasing(evs, sections, st, opts, tracks, key)     # (1.97) pickups, fills, wobble answers
     st['top_pedal_notes'] = _ev.top_pedal(evs, sections, st, opts, tracks, key)            # (2.23) one high note held over the chords
+    if st.get('riff_lfo') and 'bass' in tracks:          # (2.33) the riff's note rhythm becomes the bass's LFO
+        riff_as_lfo(evs)
+    if st.get('lead_fixed') and 'lead' in tracks:        # (2.33) a genre's own hook, note for note (Flat Beat's vocal line)
+        fixed_lead(evs, sections, st, key)
     evs += double_layers(evs, tracks)                    # layers copy the tuned notes
     switch_sections(evs, tracks, sections)                # verses / choruses / breaks on different instruments
     wobble_in_drops(evs, tracks, sections, st, opts)      # (2.22.4) wobble genres: the wobble is saved for the drops
@@ -2331,6 +2386,14 @@ def compose(opts):
         evs = [e for e in evs if tracks.get(e.track, {}).get('layer') not in muted]
     if getattr(opts, 'note_edits', None):                 # your note edits (song editor > Notes & volume)
         evs = apply_note_edits(evs, opts.note_edits, tracks)
+        clones = {n: t for n, t in tracks.items() if t.get('extra') and t.get('double_of')}
+        if clones:                                         # (2.33) your cloned / added parts follow your edits of the
+            evs = [e for e in evs if e.track not in clones]   # part they copy; edits made on a clone itself still apply
+            evs += double_layers(evs, clones)
+            own = {k: [x for x in (opts.note_edits.get(k) or []) if x and str(x[0]) in clones] for k in ('del', 'add')}
+            if own['del'] or own['add']:
+                evs = apply_note_edits(evs, own, tracks)
+            evs.sort(key=lambda e: e.beat)
     bar_steps = cut_meters(evs, fx, sections, st, random.Random(opts.seed * 101 + 7)) if st.get('cut_meters') else None
     sname ='+'.join([opts.style] + [b for b in (opts.blend or []) if b != opts.style])
     expr = expression_curves(evs, tracks, sections, fx, bar0)
@@ -2506,7 +2569,8 @@ def add_extra_parts(st, opts):
         if not isinstance(x, dict):
             continue
         inst, f = x.get('inst'), x.get('follows', 'lead')
-        if not inst or (f not in EXTRA_FOLLOWS and f not in EXTRA_LINES) or not (inst in INSTRUMENTS or str(inst).startswith(('sf:', 'real:', 'vst:'))):
+        if not inst or (f not in EXTRA_FOLLOWS and f not in EXTRA_LINES and f not in names) \
+                or not (inst in INSTRUMENTS or str(inst).startswith(('sf:', 'real:', 'vst:', 'user:'))):   # (2.33) any part
             continue
         lead = next((t for t in st['tracks'] if t['name'] == 'lead'), None)
         if f in EXTRA_LINES:                             # (2.27) its own line, written after the song's parts
@@ -2860,7 +2924,7 @@ def debell(st, opts):
         t['inst'] = rnd.choice(mine_) if mine_ else bell_swap(name, role, t['inst'])
     if name in CLUB_COHERENT and not mine:             # (1.95.1) a swap above can leave a doubled part on a sound of another
         by = {t['name']: t for t in st['tracks']}         # kind (a bell layer on what became a pluck): drop that layer
-        st['tracks'][:] = [t for t in st['tracks'] if not (t.get('double_of') and t['layer'] != 'bass'
+        st['tracks'][:] = [t for t in st['tracks'] if not (t.get('double_of') and t['layer'] != 'bass' and not t.get('extra')
                                                             and not (name in CLUB_TRANCE and t['layer'] == 'lead')
                                                             and t['double_of'] in by
                                                             and (sound_kind(t['inst']) != sound_kind(by[t['double_of']]['inst'])
@@ -3203,6 +3267,57 @@ def chop_samples(evs, tracks, rnd):
         for i, c in enumerate(cuts):
             nxt = cuts[i + 1] if i + 1 < len(cuts) else e.dur
             out.append(Ev(e.track, e.beat + c, max(0.2, nxt - c - 0.05), e.midi, e.vel * (1.0 if i == 0 else 0.88), e.glide, e.mod))
+    evs[:] = out
+
+
+def riff_as_lfo(evs, track='bass'):
+    """(2.33) Read the bassline's note rhythm as its LFO (how the Flat Beat bass is sequenced in GM files, which can't
+    move a filter): one continuous note per pitch - it changes only when the pitch does - and every note-on inside it
+    starts a new LFO cycle lasting until the next note-on. 'R...R.R...R-..d.' becomes the root held 3.5 beats with
+    cycles of 1, 0.5, 1 and 1 beats, then the semitone below with one half-beat cycle; repeated 8ths then 16ths
+    become one held note whose wobble speeds up. A rest of more than a bar ends the note."""
+    bs = sorted((e for e in evs if e.track == track and e.midi is not None), key=lambda e: e.beat)
+    if not bs:
+        return
+    out, i, n = [], 0, len(bs)
+    while i < n:
+        head, cycles, j = bs[i], [], i
+        while True:
+            cur = bs[j]
+            nxt = bs[j + 1] if j + 1 < n else None
+            gap = nxt.beat - cur.beat if nxt is not None else None
+            if nxt is None or gap > 4.01:                 # the line stops: the last cycle is the note itself
+                cycles.append(max(0.25, cur.dur))
+                j += 1
+                break
+            cycles.append(gap)
+            j += 1
+            if nxt.midi != head.midi:                     # a new pitch: a new (gliding) note starts there
+                break
+        total = sum(cycles)
+        e = head.copy(dur=total * 0.995, mod='cyc:' + ','.join(f'{c:.4g}' for c in cycles))
+        e.vel = max(x.vel for x in bs[i:j])
+        out.append(e)
+        i = j
+    keep = [e for e in evs if not (e.track == track and e.midi is not None)]
+    evs[:] = keep + out
+    evs.sort(key=lambda e: e.beat)
+
+
+def fixed_lead(evs, sections, st, key):
+    """(2.33) Replace the generated melody with the genre's own hook wherever the lead plays: st['lead_fixed'] is a
+    list of bars (looped), each a list of (16th step, length in 16ths, semitones above the key root); the root sits
+    between st['lead_fixed_lo'] and an octave above it."""
+    pat = st['lead_fixed']
+    root = fold(12 * 5 + key.root, int(st.get('lead_fixed_lo', 55)))
+    out = [e for e in evs if e.track != 'lead']
+    for sec in sections:
+        if 'lead' not in sec['layers']:
+            continue
+        for b in range(sec['bars']):
+            bar = sec['bar'] + b
+            for step, ln, semi in pat[b % len(pat)]:
+                out.append(Ev('lead', bar * 4 + step / 4, ln / 4 * 0.95, root + int(semi), 0.9 if step % 4 == 0 else 0.8))
     evs[:] = out
 
 
@@ -4261,6 +4376,8 @@ def fix_clashes(evs, tracks, key, st, sections):
     a chord tone first, otherwise a scale note that doesn't rub. Short passing notes, slides and bebop approach
     notes are left alone (that's what makes them passing notes), and so are the blue notes in blues-flavoured genres."""
     import bisect
+    if st.get('lead_fixed'):                              # (2.33) a genre's own hook (Flat Beat) rubs on purpose
+        return 0
     harm = []
     for e in evs:
         t = tracks.get(e.track)

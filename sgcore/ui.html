@@ -855,9 +855,10 @@ function renderSelected(){
     const fxs=(META.effects||[]);
     const mute=jParts?'':`<span class="auto" title="Switch this part off (e.g. no lead for an instrumental bed)"><input type="checkbox" data-mute="${r}" ${state.muted.includes(r)?'checked':''}>mute</span>`;
     const dice=pool.length>1?`<button class="ico" data-dice="${r}" title="Try another sound that suits this genre">🎲</button>`:'';
+    const clone=(!jParts&&CLONE_ROLES.includes(role))?`<button class="ico" data-clone="${r}" data-crole="${role}" title="Clone this part: a copy that plays exactly the same notes (slides, wobbles and your edits too) on another synth - pick the synth in the new row">⧉</button>`:'';
     const gpick=!(state.instruments[r]||(state.locked||{})[r]);
     const gp=jParts?'':`<span class="gpick" title="${gpick?'Genre picks: the genre chooses this part\'s sound for each song (from its suggestions). Untick to keep one sound.':'Yours: this part keeps the sound shown. Tick to let the genre choose a sound for each song again.'}"><input type="checkbox" data-gpick="${r}" ${gpick?'checked':''}></span>`;
-    w.innerHTML=`<label>${label} ${dice} ${gp} ${mute} ${jParts?'':volHtml(r)} ${jParts?'':octHtml(r,(state.octaves||{})[r])}</label><select data-sndrole="${role}" data-sndkey="${r}" data-snddef="${esc(defInst||'')}"><option value="">${dl}</option>${jParts?`<option value="off" ${state.instruments[r]==='off'?'selected':''}>🔇 Off (silent)</option>`:''}${opts}</select>`+
+    w.innerHTML=`<label>${label} ${dice} ${clone} ${gp} ${mute} ${jParts?'':volHtml(r)} ${jParts?'':octHtml(r,(state.octaves||{})[r])}</label><select data-sndrole="${role}" data-sndkey="${r}" data-snddef="${esc(defInst||'')}"><option value="">${dl}</option>${jParts?`<option value="off" ${state.instruments[r]==='off'?'selected':''}>🔇 Off (silent)</option>`:''}${opts}</select>`+
       (fxs.length&&!jParts?`<select class="fxsel" title="Run this part through one of your effect plugins"><option value="">no effect plugin</option>${fxs.map(f=>`<option ${state.part_fx[r]===f?'selected':''}>${esc(f)}</option>`).join('')}</select>`:'');
     // the part's sound menu (not the octave menu that sits before it in the row)
     w.querySelector(':scope > select:not(.fxsel):not(.octsel)').onchange=e=>{ if(e.target.value) state.instruments[r]=e.target.value; else { delete state.instruments[r]; if(state.locked) delete state.locked[r]; }
@@ -870,6 +871,7 @@ function renderSelected(){
       const opts=pool.filter(x=>x!==cur); const pick=opts[Math.floor(Math.random()*opts.length)];
       if(state.locked) delete state.locked[r]; state.instruments[r]=pick; renderSelected(); };
     if(w.querySelector('.fxsel')) w.querySelector('.fxsel').onchange=e=>{ if(e.target.value) state.part_fx[r]=e.target.value; else delete state.part_fx[r]; };
+    if(w.querySelector('[data-clone]')) w.querySelector('[data-clone]').onclick=e=>{ e.preventDefault(); clonePart(r, role, state.instruments[r]||(state.locked||{})[r]||defInst, pool); };
     if(!jParts&&(META.part_effects||[]).length&&role!=='drums') fxRow(w, r);
     w.dataset.grp=role;
     $('#soundBody').appendChild(w);
@@ -902,12 +904,23 @@ function bindTLevels(){ state.tlevels=state.tlevels||{};
   $$('[data-tlv]').forEach(e=>{ const k=e.dataset.tlv; e.value=state.tlevels[k]||0;
     const show=()=>{ $$(`[data-tlvv="${CSS.escape(k)}"]`).forEach(b=>b.textContent=(+e.value>0?'+':'')+e.value+' dB'); };
     show(); e.oninput=()=>{ state.tlevels[k]=+e.value; if(!+e.value) delete state.tlevels[k]; show(); }; }); }
+// (2.33) clone a part: a copy that plays the same notes on another synth (an extra part that follows it exactly)
+const CLONE_ROLES=['lead','chords','pad','arp','bass'];
+function clonePart(part, role, cur, pool){
+  const ids=[...(pool||[]), ...((META.roles||{})[role]||[]).map(i=>i.id)].filter(i=>i&&i!==cur&&i!=='off');
+  const used=new Set((state.extra_parts||[]).filter(x=>x.follows===part).map(x=>x.inst));
+  const inst=ids.find(i=>!used.has(i))||ids[0]||cur;
+  state.extra_parts=state.extra_parts||[];
+  state.extra_parts.push({inst, follows:part, octave:0, db:0, clone:true, crole:role});
+  renderSelected();
+  $('#status').textContent=`Cloned ${part}: the new “⧉ Clone of ${part}” row plays the same notes - pick its synth, octave and level there.`; }
 function insertInGroup(w, grp){ const sb=$('#soundBody'); const anchors=[...sb.querySelectorAll(`[data-grp="${grp}"]`)];
   w.dataset.grp=grp; if(anchors.length) anchors[anchors.length-1].after(w); else sb.insertBefore(w, $('#drumsHead')); }
 function xSoundRow(tr){                                  // one extra sound: the same controls as a main part
   const w=document.createElement('div'); w.className='f inst xsub'; EDSTYLE=state.style;
   const off=state.instruments[tr.id]==='off';
-  w.innerHTML=`<label><span class="xtag">↳</span> ${esc(tr.part)} <span class="auto" title="Switch this sound off"><input type="checkbox" data-xoff="${esc(tr.id)}" ${off?'checked':''}>mute</span> ${tvolHtml(tr.id)} ${octHtml(tr.id,(state.octaves||{})[tr.id])}</label>`+soundSelect(tr, off?'':state.instruments[tr.id]);
+  w.innerHTML=`<label><span class="xtag">↳</span> ${esc(tr.part)} ${CLONE_ROLES.includes(tr.layer)?`<button class="ico" data-clone="${esc(tr.id)}" title="Clone this part: the same notes on another synth">⧉</button>`:''} <span class="auto" title="Switch this sound off"><input type="checkbox" data-xoff="${esc(tr.id)}" ${off?'checked':''}>mute</span> ${tvolHtml(tr.id)} ${octHtml(tr.id,(state.octaves||{})[tr.id])}</label>`+soundSelect(tr, off?'':state.instruments[tr.id]);
+  const cl=w.querySelector('[data-clone]'); if(cl) cl.onclick=e=>{ e.preventDefault(); clonePart(tr.id, tr.layer, state.instruments[tr.id]||tr.inst, []); };
   const sl=w.querySelector('[data-snd]'); if(sl) sl.onchange=()=>{ if(sl.value) state.instruments[tr.id]=sl.value; else delete state.instruments[tr.id];
     const c=w.querySelector('[data-xoff]'); if(c) c.checked=sl.value==='off'; };
   const c=w.querySelector('[data-xoff]'); if(c) c.onchange=()=>{ if(c.checked) state.instruments[tr.id]='off'; else delete state.instruments[tr.id]; if(sl) sl.value=c.checked?'off':(state.instruments[tr.id]||''); if(sl&&sl._sndbtn) syncSndBtn(sl); };
@@ -3239,14 +3252,15 @@ function extraRows(){
   state.extra_parts=state.extra_parts||[];
   const groups=allInstruments();
   const instOpts=cur=>Object.entries(groups).map(([g,items])=>`<optgroup label="${esc(g)}">`+items.map(i=>`<option value="${esc(i.id)}" ${cur===i.id?'selected':''}>${esc(i.name)}</option>`).join('')+'</optgroup>').join('');
-  const grpOf=f=>({counter:'lead'})[f]||f;
+  const grpOf=f=>({counter:'lead'})[f]||(XFOLLOW.some(([k])=>k===f)?f:(((state.extra_parts||[]).find(x=>x.follows===f)||{}).crole||f));
   state.extra_parts.forEach((x,i)=>{ const id=x.follows==='counter'?'counter':`extra${i+1}`;
     const w=document.createElement('div'); w.className='f inst xsub xmine';
-    w.innerHTML=`<label><span class="xtag">+</span> Your extra <select data-xf="${i}" title="What it plays">${XFOLLOW.map(([k,l])=>`<option value="${k}" ${x.follows===k?'selected':''}>${l}</option>`).join('')}</select>
+    const xf=XFOLLOW.some(([k])=>k===x.follows)?XFOLLOW:XFOLLOW.concat([[x.follows,'Copies '+x.follows]]);
+    w.innerHTML=`<label><span class="xtag">${x.clone?'⧉':'+'}</span> ${x.clone?'Clone of':'Your extra'} <select data-xf="${i}" title="What it plays">${xf.map(([k,l])=>`<option value="${esc(k)}" ${x.follows===k?'selected':''}>${esc(x.clone&&k===x.follows?k:l)}</option>`).join('')}</select>
         <span class="vol" title="Level against the part it follows (dB)"><input type="range" data-xd="${i}" min="-12" max="6" step="1" value="${x.db??-4}"><b>${(x.db??-4)>0?'+':''}${x.db??-4} dB</b></span>
         <select class="octsel" data-xo="${i}" title="Octave">${[-12,0,12,24].map(o=>`<option value="${o}" ${(+x.octave||0)===o?'selected':''}>${o>0?'+':''}${o/12} oct</option>`).join('')}</select>
         <button class="ico" data-xx="${i}" title="Remove">✕</button></label>
-      <select data-xi="${i}" title="Instrument" data-sndrole="${({counter:'lead'})[x.follows]||x.follows||'lead'}">${instOpts(x.inst)}</select>`;
+      <select data-xi="${i}" title="Instrument" data-sndrole="${({counter:'lead'})[x.follows]||x.crole||x.follows||'lead'}">${instOpts(x.inst)}</select>`;
     if((META.part_effects||[]).length) fxRow(w, id);
     insertInGroup(w, grpOf(x.follows));
     w.querySelector('[data-xf]').onchange=e=>{ x.follows=e.target.value; renderSelected(); };
