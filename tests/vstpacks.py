@@ -279,6 +279,97 @@ def test_chords_poly():
     print('ok  chords through a plugin play as chords (poly, no glide)')
 
 
+def test_import(tmp):
+    """(2.32) drop in your own plugin: a bundle folder, a zip, a single .vst3 file; VST2 refused; remove."""
+    plug = os.path.join(tmp, 'plug_imp')
+    old = (vstpacks.PLUGIN_DIR, vstpacks.RECORD, vstpacks.IMPORT_DIR)
+    try:
+        vstpacks.PLUGIN_DIR, vstpacks.RECORD, vstpacks.IMPORT_DIR = plug, os.path.join(plug, '.packs.json'), os.path.join(tmp, 'imp')
+        b = os.path.join(tmp, 'src', 'AGML4.vst3', 'Contents', 'x86_64-win')
+        os.makedirs(b)
+        open(os.path.join(b, 'AGML4.vst3'), 'wb').write(b'MZ' + bytes(20000))
+        r = vstpacks.import_plugin(os.path.join(tmp, 'src', 'AGML4.vst3'), log=lambda *a: None)
+        assert r['added'] == ['AGML4'] and os.path.isdir(os.path.join(plug, 'AGML4.vst3')), r
+        z = os.path.join(tmp, 'ABPL.zip')
+        with zipfile.ZipFile(z, 'w') as f:
+            f.writestr('ABP Lite II/ABP Lite II.vst3', b'MZ' + bytes(20000))
+            f.writestr('ABP Lite II/readme.txt', b'hi')
+        assert vstpacks.import_plugin(z, log=lambda *a: None)['added'] == ['ABP Lite II']
+        assert not os.path.exists(os.path.join(plug, 'readme.txt'))
+        dll = os.path.join(tmp, 'Old.dll')
+        open(dll, 'wb').write(b'MZ' + bytes(20000))
+        try:
+            vstpacks.import_plugin(dll, log=lambda *a: None)
+            raise AssertionError('a VST2 dll was accepted')
+        except RuntimeError as e:
+            assert 'VST2' in str(e)
+        empty = os.path.join(tmp, 'empty.vst3')
+        os.makedirs(empty)
+        try:
+            vstpacks.import_plugin(empty, log=lambda *a: None)
+            raise AssertionError('an empty bundle was accepted')
+        except RuntimeError as e:
+            assert 'incomplete' in str(e)
+        dst = vstpacks.staged_path('abc123def', 'Kars.vst3/Contents/x/Kars.so')     # a dropped folder, file by file
+        os.makedirs(os.path.dirname(dst))
+        open(dst, 'wb').write(bytes(20000))
+        assert vstpacks.import_batch('abc123def', log=lambda *a: None)['added'] == ['Kars']
+        assert not os.path.exists(vstpacks.import_staging('abc123def'))
+        for bad in ('../x', 'a/../../x', ''):
+            try:
+                vstpacks.staged_path('abc123def', bad)
+                raise AssertionError('escaped the upload folder: ' + bad)
+            except ValueError:
+                pass
+        vstpacks.remove_plugin(os.path.join(plug, 'AGML4.vst3'))
+        assert not os.path.exists(os.path.join(plug, 'AGML4.vst3')) and 'user:AGML4' not in vstpacks._record()
+        try:
+            vstpacks.remove_plugin(os.path.join(tmp, 'src', 'AGML4.vst3'))
+            raise AssertionError('removed a plugin outside the plugins folder')
+        except RuntimeError:
+            pass
+    finally:
+        vstpacks.PLUGIN_DIR, vstpacks.RECORD, vstpacks.IMPORT_DIR = old
+    print('ok  import / remove your own plugins')
+
+
+def test_guitars(tmp):
+    """(2.32) Ample guitars / basses: the right parts, never distorted ones; named sounds; notes folded into range."""
+    fake = lambda names: [dict(name=n, path=os.path.join(tmp, n + '.vst3'), format='vst3') for n in names]
+    ample = fake(['AGML4', 'ABPL4'])
+    ch = lambda inst, style, dist=False, plugs=ample, mine=(): vstrigs.choose(inst, style, STYLES[style]['category'], plugs, list(mine),
+                                                                           dist=dist)
+    assert ch('acguitar', 'bossa_nova')[1] == 'ample_ac.guitar'
+    assert ch('ebass', 'funk')[1] == 'ample_bass.bass'
+    assert ch('ebass', 'metal') is None and ch('ebass', 'rock')[1] == 'ample_bass.bass'   # metal keeps its gritty bass
+    assert vstrigs.choose('acguitar', 'samba', 'Classic', ample, [], layer='bass') is None    # the 7-string's bass line stays
+    allsyn = fake(['TAL-NoiseMaker', 'Surge XT', 'JC303'])
+    assert vstrigs.choose('brass', 'electro_swing', 'Electronic', allsyn, []) is None       # real horns, not a synth stab
+    assert vstrigs.choose('strings', 'uk_drill', 'Electronic', allsyn, []) is None          # orchestral drill strings
+    assert vstrigs.choose('sawbass', 'psytrance', 'Electronic', allsyn, [])[1] != 'jc303.bass'
+    assert ch('upright', 'jazz') is None and ch('slapbass', 'smooth_funk') is None
+    assert ch('guitar', 'pop') is None                                          # only an electric Ample plays electric parts
+    el = fake(['Ample Guitar T'])
+    assert ch('cleanguitar', 'neo_soul', plugs=el)[1] == 'ample_el.guitar'
+    assert ch('guitar', 'rock', plugs=el) is None and ch('guitar', 'blues', dist=True, plugs=el) is None
+    mine = [dict(id='m1', name='Shreddage acoustic guitar', path='p', ok=True), dict(id='m2', name='MODO electric bass', path='p', ok=True),
+            dict(id='m3', name='Serum sub bass', path='p', ok=True)]
+    assert ch('acguitar', 'folk', mine=mine)[1] == 'm1' and ch('cleanguitar', 'rnb', mine=mine) is None
+    assert ch('ebass', 'disco', mine=mine)[1] == 'm2'
+    assert vsthost.fold_notes([(0, 1, 30, 90), (0, 1, 95, 90), (0, 1, 50, 90)], 40, 84) == [(0, 1, 42, 90), (0, 1, 83, 90), (0, 1, 50, 90)]
+    assert vsthost.known_range(dict(path='/p/Ample Bass P Lite II.vst3')) == (28, 65)
+    assert vsthost.known_range(dict(path='/p/Surge XT.vst3')) is None
+    old = vsthost.find_plugins
+    try:
+        vsthost.find_plugins = lambda max_age=20: fake(['Vital', 'AGML4'])
+        s_ = vstpacks.status()
+        k = {x['id']: x['installed'] for x in s_['known']}
+        assert k['vital'] and k['ample_ac'] and not k['ample_bass'], k
+    finally:
+        vsthost.find_plugins = old
+    print('ok  guitars and basses')
+
+
 def main():
     test_chords_poly()
     tmp = tempfile.mkdtemp()
@@ -287,6 +378,8 @@ def main():
         test_safe_unpack(tmp)
         test_install_flow(tmp)
         test_rigs(tmp)
+        test_import(tmp)
+        test_guitars(tmp)
         test_safety(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

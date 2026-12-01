@@ -111,7 +111,36 @@ def main():
         sl._idx.clear()
         sl._cache.clear()
         shutil.rmtree(tmp, ignore_errors=True)
+    test_clipped_short()
     print('all good')
+
+
+def test_clipped_short():
+    """(2.32) a library whose staccato notes are clipped at the source plays short notes from its clean sustain."""
+    import numpy as np
+    old = (sl._index, sl._load, sl.LIB_ORDER, dict(sl._CLIPPED))
+    t = np.linspace(0, 1, 44100, dtype=np.float32)
+    clean = np.vstack([np.sin(2 * np.pi * 55 * t) * np.exp(-3 * t)] * 2).astype(np.float32) * 0.5
+    flat = np.clip(clean * 4, -1, 1)
+    idx = {('fakebass', 'sus'): [dict(n=33, v=5, r=1, p='s')], ('fakebass', 'short'): [dict(n=33, v=5, r=r, p='x') for r in (1, 2)]}
+    try:
+        sl._index = lambda lib: idx
+        sl._load = lambda lib, e: flat if e['p'] == 'x' else clean
+        sl.LIB_ORDER = ['fake']
+        sl._CLIPPED.clear()
+        sl.ORCH['fakebass'] = ('solo', 'fakebass')
+        assert sl.clipped_short('fakebass')
+        x = sl.orch_note('fakebass', 33, 0.15, 0.9, '1')
+        assert float(np.abs(x).max()) < 0.6 and x.shape[1] < int(0.3 * 44100), x.shape   # from the sustain, cut short
+        sl._load = lambda lib, e: clean
+        sl._CLIPPED.clear()
+        assert not sl.clipped_short('fakebass')
+    finally:
+        sl._index, sl._load, sl.LIB_ORDER = old[:3]
+        sl._CLIPPED.clear()
+        sl._CLIPPED.update(old[3])
+        sl.ORCH.pop('fakebass', None)
+    print('ok  clipped staccato recordings are skipped (short notes from the clean sustain)')
 
 
 if __name__ == '__main__':

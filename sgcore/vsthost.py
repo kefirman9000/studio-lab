@@ -529,12 +529,44 @@ def list_sounds_full():
     return out
 
 
+def known_range(snd):
+    """(lo, hi) MIDI notes a sampled instrument can play (Ample guitars / basses), or None for any note."""
+    r = ((snd.get('state') or {}).get('recipe') or {}).get('range') or snd.get('range')
+    if r:
+        return int(r[0]), int(r[1])
+    try:
+        from . import vstrigs
+        for pid, pl in vstrigs.PLAYERS.items():
+            if pid.startswith('ample') and pl['match'](snd.get('path') or ''):
+                p = next(x for x in vstrigs.PATCHES.values() if x['player'] == pid and x.get('range'))
+                return tuple(p['range'])
+    except Exception:
+        pass
+    return None
+
+
+def fold_notes(events, lo, hi):
+    """Move notes outside lo..hi by octaves into it (a sampled guitar's low keys are keyswitches, not notes)."""
+    out = []
+    for ev in events:
+        n = int(ev[2])
+        while n < lo:
+            n += 12
+        while n > hi and n - 12 >= lo:
+            n -= 12
+        out.append((ev[0], ev[1], n, ev[3]) + tuple(ev[4:]))
+    return out
+
+
 def render(sid, events, duration, sr=44100, timeout=900, ccs=None):
     """events: [(start_s, dur_s, midi_note, velocity_0_127)], ccs: [(time_s, controller, value)] -> (2, n) float32
     or raises RuntimeError."""
     snd = get_sound(sid)
     if not snd:
         raise RuntimeError(f'VST sound "{sid}" not found')
+    rng = known_range(snd)
+    if rng:
+        events = fold_notes(events, *rng)
     if not available():
         raise RuntimeError('VST support is not installed')
     bad = broken().get(snd['path'])

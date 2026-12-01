@@ -782,6 +782,22 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import parse_qs
             q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
             try:
+                if p == '/api/upload/plugin':          # (2.32) one file of a dropped plugin, streamed to disk
+                    from . import vstpacks
+                    n = int(self.headers.get('Content-Length') or 0)
+                    if n > vstpacks.IMPORT_MAX:
+                        raise ValueError('file too large')
+                    dst = vstpacks.staged_path(q.get('batch', ''), q.get('rel', ''))
+                    os.makedirs(os.path.dirname(dst), exist_ok=True)
+                    with open(dst, 'wb') as f_:
+                        left = n
+                        while left > 0:
+                            b_ = self.rfile.read(min(left, 1 << 20))
+                            if not b_:
+                                raise ValueError('upload interrupted')
+                            f_.write(b_)
+                            left -= len(b_)
+                    return self._json({'ok': True})
                 raw = self._raw()
                 if p == '/api/upload/learnmidi':        # (2.21) Learn from MIDI: what a genre can take from this file
                     from . import midilearn
@@ -1031,6 +1047,28 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception as e:
                     out.setdefault('errors', []).append(f'{k}: {e}')
             return self._json(out)
+        if p in ('/api/vst/import', '/api/vst/remove_plugin'):     # (2.32) drop in / remove your own plugins
+            from . import vstpacks, vsthost
+            if p == '/api/vst/remove_plugin':
+                try:
+                    r = vstpacks.remove_plugin(str(body.get('path', '')))
+                except RuntimeError as e:
+                    return self._json({'error': str(e)}, 400)
+                detected(refresh=True)
+                return self._json(r)
+            batch, path = str(body.get('batch') or ''), str(body.get('path') or '')
+
+            def job(log):
+                st_ = load_settings()
+                if batch:
+                    r = vstpacks.import_batch(batch, log, vt_key=st_.get('vt_key') or None)
+                else:
+                    r = vstpacks.import_plugin(path, log, vt_key=st_.get('vt_key') or None)
+                detected(refresh=True)
+                if vsthost.available():
+                    vsthost.probe_all(log)                 # instrument or effect - so it shows in the right menus
+                return r
+            return self._json({'job': bg_job(job)})
         if p == '/api/vst/install':
             from . import vsthost
             return self._json({'job': bg_job(lambda log: {'ok': vsthost.install(log)})})

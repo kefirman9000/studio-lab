@@ -25,6 +25,15 @@ def _matcher(*pats, exclude=()):
     return m
 
 
+def _rx(pat):
+    """Matcher by regex on the normalised plugin name (for short product codes like AGML4 / ABPL2)."""
+    r = re.compile(pat)
+
+    def m(path):
+        return bool(r.search(re.sub(r'[\s_\-]+', ' ', os.path.splitext(os.path.basename(path))[0].lower())))
+    return m
+
+
 PLAYERS = {
     'surge': dict(name='Surge XT', match=_matcher('surge xt', exclude=('effects', 'fx')), kind='synth', pack='surge'),
     'tal': dict(name='TAL-NoiseMaker', match=_matcher('noisemaker', 'noise maker'), kind='synth', pack=None),
@@ -34,6 +43,14 @@ PLAYERS = {
     'nekobi': dict(name='Nekobi', match=_matcher('nekobi'), kind='synth', pack=None),
     'ripplerx': dict(name='RipplerX', match=_matcher('ripplerx'), kind='synth', pack='ripplerx'),
     'kars': dict(name='Kars', match=_matcher('kars'), kind='synth', pack=None),
+    # (2.32) sampled guitars and basses: Ample Sound (free Lite versions and the full ones). They have no patch settings -
+    # their one instrument loads by itself - so the rig plays the plugin's own sound, folded into the notes it can play.
+    'ample_ac': dict(name='Ample Guitar (acoustic)', kind='sampler', pack=None,
+                     match=_rx(r'^(ample guitar (m|12|vc|ok|sm|mh|ad)\b|ag(m|ml|12|vc|ok|sm|mh)( ?lite)? ?(ii|iii|\d)?\b)')),
+    'ample_el': dict(name='Ample Guitar (electric)', kind='sampler', pack=None,
+                     match=_rx(r'^(ample guitar (t|lp|sc|tc|ps|le)\b|ample metal|ag(t|lp|sc|tc|ps)( ?lite)? ?(ii|iii|\d)?\b|am(r|h|7)( ?lite)? ?\d?\b)')),
+    'ample_bass': dict(name='Ample Bass', kind='sampler', pack=None,
+                       match=_rx(r'^(ample bass (p|j|u|r|a|y|t|f|s)\b|ab(p|pl|j|u|r|a|y|t|f|s)( ?lite)? ?(ii|iii|\d)?\b)')),
     'bbcso': dict(name='BBC Symphony Orchestra', match=_matcher('bbc symphony orchestra'), kind='sampler', pack=None),
     'labs': dict(name='Spitfire LABS', match=_matcher('labs', exclude=('kilohearts',)), kind='sampler', pack=None),
     # effects (used by sgcore.fxrig, never as instruments)
@@ -108,11 +125,11 @@ PATCHES = {
     # ---- TB-303 clones (JC303 and Nekobi share the 303 panel names)
     'jc303.acid': dict(player='jc303', label='303 acid', required=['Cutoff', 'Resonance'], params={
         'Waveform': 0.0, 'Cutoff': 0.28, 'Resonance': 0.82, 'Env Mod|Envmod': 0.65, 'Decay': 0.4, 'Accent': 0.6, 'Volume': 0.8}),
-    'jc303.bass': dict(player='jc303', label='303 bassline', only=ACID_STYLES, required=['Cutoff'], params={
+    'jc303.bass': dict(player='jc303', label='303 bassline', only=ACID_STYLES - {'psytrance'}, required=['Cutoff'], params={
         'Waveform': 0.0, 'Cutoff': 0.42, 'Resonance': 0.35, 'Env Mod|Envmod': 0.35, 'Decay': 0.55, 'Accent': 0.4, 'Volume': 0.8}),
     'nekobi.acid': dict(player='nekobi', label='303 acid', required=['Cutoff', 'VCF Resonance'], params={
         'Waveform': 'triangle', 'Cutoff': 0.26, 'VCF Resonance': 0.85, 'Env Mod': 0.7, 'Decay': 0.4, 'Accent': 0.6, 'Volume': 0.8}),
-    'nekobi.bass': dict(player='nekobi', label='303 bassline', only=ACID_STYLES, required=['Cutoff'], params={
+    'nekobi.bass': dict(player='nekobi', label='303 bassline', only=ACID_STYLES - {'psytrance'}, required=['Cutoff'], params={
         'Waveform': 'triangle', 'Cutoff': 0.4, 'VCF Resonance': 0.3, 'Env Mod': 0.35, 'Decay': 0.55, 'Accent': 0.4, 'Volume': 0.8}),
     # ---- RipplerX: physical modelling (mallet / exciter into modelled resonators), its factory programs by name
     'ripplerx.marimba': dict(player='ripplerx', label='Modelled marimba', program=['Marimba'], params={}),
@@ -124,6 +141,11 @@ PATCHES = {
     'ripplerx.tubes': dict(player='ripplerx', label='Modelled tubular bells', program=['Tubes'], params={}),
     'ripplerx.gong': dict(player='ripplerx', label='Modelled gong', program=['Gong'], params={}),
     'ripplerx.crystal': dict(player='ripplerx', label='Modelled crystal / glass', program=['Crystal'], params={}),
+    # ---- (2.32) Ample Sound guitars / basses: the plugin's own instrument (sustain articulation), notes kept inside the
+    #      playable range (Lite bass: D1-F4) so nothing lands on a keyswitch or a silent key
+    'ample_ac.guitar': dict(player='ample_ac', label='Acoustic guitar', params={}, range=(40, 84), clean=True, no_layer={'bass'}),
+    'ample_el.guitar': dict(player='ample_el', label='Clean electric guitar', params={}, range=(40, 86), clean=True, no_layer={'bass'}),
+    'ample_bass.bass': dict(player='ample_bass', label='Electric bass', params={}, range=(28, 65), no_metal=True),
     # ---- Kars: Karplus-Strong plucked string
     'kars.pluck': dict(player='kars', label='Plucked string', required=['Release'], params={
         'Sustain': OFF, 'Release': 0.15, 'Volume': 0.8}),
@@ -243,8 +265,55 @@ ROLE_PATCHES = {
     'mbira': ['ripplerx.kalimba', 'dexed.koto'], 'casiomarimba': ['dexed.marimba', 'ripplerx.marimba'],
     'ngoni': ['kars.pluck', 'dexed.koto'], 'casiobass': ['dexed.bass'],
     'casiolead': ['tal.square_lead'], 'kudurostab': ['tal.brass_stab', 'obxf.stab'],
+    # (2.32) sampled guitars and basses (Ample Sound). The played, double-tracked rock guitars (rhythmgtr, telegtr ...)
+    # and distorted parts keep their own sound; slap, upright and synth basses too.
+    'acguitar': ['ample_ac.guitar'], 'guitar': ['ample_el.guitar'], 'cleanguitar': ['ample_el.guitar'],
+    'neckguitar': ['ample_el.guitar'], 'ebass': ['ample_bass.bass'], 'fingerbass': ['ample_bass.bass'],
+    'pickbass': ['ample_bass.bass'],
 }
-ANY_CATEGORY = {'mbira', 'casiomarimba', 'ngoni', 'casiobass', 'epiano', 'clav', 'marimba', 'steeldrum', 'kalimba', 'fmbass', 'vibes', 'koto', 'tubular', 'gong', 'musicbox', 'harp'}   # FM keys also suit funk, city pop, bossa, reggae
+GUITAR_ROLES = {'acguitar', 'guitar', 'cleanguitar', 'neckguitar', 'ebass', 'fingerbass', 'pickbass'}
+HEAVY_GTR = {'metalgtr', 'grungegtr', 'chuggtr', 'fuzzbari'}
+
+
+def _dist_styles():
+    """Heavy genres: power chords, or a metal / grunge guitar part. Their guitars and bass keep Studio Lab's own
+    driven sounds - a clean sampled guitar or P-bass would sound polite there."""
+    from .styles import STYLES, POWER_CHORDS
+    out = set()
+    for k, s in STYLES.items():
+        for t in s.get('tracks', []):
+            b = t['inst'][3:] if t['inst'].startswith('sf:') else t['inst']
+            if b in HEAVY_GTR:                         # (a single overdriven part is handled per part)
+                out.add(k)
+    return out, out | set(POWER_CHORDS)
+
+
+_DIST = {}
+
+
+def dist_styles():
+    if 'v' not in _DIST:
+        try:
+            _DIST['metal'], _DIST['v'] = _dist_styles()
+        except Exception:
+            _DIST['metal'], _DIST['v'] = set(), set()
+    return _DIST['v']
+
+
+def metal_styles():
+    dist_styles()
+    return _DIST['metal']
+
+
+# (2.32) genres where a part of this kind should stay a real / sampled section rather than a synth patch
+# (drill and trap strings are orchestral, electro-swing and big-beat horns are sampled brass, synthwave's guitar solo is driven)
+ROLE_AVOID = {
+    'strings': {'uk_drill', 'orchestral_hiphop', 'cinematic_trap', 'luxury_rap', 'uk_road_rap', 'hard_trap', 'trip_hop',
+                'screwed_slab', 'footwork_soulful'},
+    'brass': {'electro_swing', 'luxury_rap', 'big_beat', 'funk_150', 'baile_funk', 'hard_trap'},
+    'guitar': {'synthwave', 'dark_synthwave', 'darksynth'},
+}
+ANY_CATEGORY = GUITAR_ROLES | {'mbira', 'casiomarimba', 'ngoni', 'casiobass', 'epiano', 'clav', 'marimba', 'steeldrum', 'kalimba', 'fmbass', 'vibes', 'koto', 'tubular', 'gong', 'musicbox', 'harp'}   # FM keys also suit funk, city pop, bossa, reggae
 
 # your own saved VST sounds (any plugin): a sound whose name contains one of these words plays that kind of part.
 # Sample players (BBC SO, LABS) can only be used this way; for synths it lets e.g. "Serum supersaw" beat the built-in rig.
@@ -254,7 +323,7 @@ SOUND_WORDS = {
     'timpani': ['timpani', 'timp'], 'celesta': ['celesta', 'celeste', 'glock', 'glockenspiel'],
     'choir': ['choir', 'voices', 'vox'], 'vox': ['choir', 'voices', 'vox'], 'flute': ['flute', 'woodwind', 'woodwinds', 'piccolo'],
     'piano': ['piano', 'grand'], 'epiano': ['epiano', 'e-piano', 'rhodes', 'wurli', 'wurlitzer'], 'organ': ['organ'],
-    'guitar': ['guitar'], 'sax': ['sax', 'saxophone'], 'marimba': ['marimba'], 'bell': ['bell', 'bells'],
+    'guitar': ['electric guitar', 'clean guitar', 'guitar'], 'sax': ['sax', 'saxophone'], 'marimba': ['marimba'], 'bell': ['bell', 'bells'],
     'supersaw': ['supersaw', 'pad'], 'warmpad': ['pad'], 'supersaw_lead': ['supersaw', 'lead'],
     'leadsaw': ['lead'], 'softlead': ['lead'], 'hoover': ['hoover', 'lead'], 'stab': ['stab', 'chords'],
     'pluck': ['pluck'], 'pluck_saw': ['pluck'], 'acid': ['acid', '303'], '808': ['808'],
@@ -276,9 +345,26 @@ SOUND_WORDS = {
     'violas': ['violas', 'viola', 'strings'],
     'contrabassoon': ['contrabassoon', 'contra bassoon', 'bassoons', 'bassoon', 'woodwind'],
     'trombone_marcato': ['low brass marcato', 'trombones marcato', 'brass marcato', 'marcato', 'trombones', 'trombone', 'low brass'],
-    'tuba': ['tuba', 'low brass'], 'braam': ['braam', 'low brass', 'trombone', 'trombones', 'tuba', 'brass', 'horns', 'horn'],
+    'tuba': ['tuba', 'low brass'],
+    # (2.32) guitars and basses you saved from any plugin (Ample, Shreddage, LABS guitars, MODO BASS ...)
+    'acguitar': ['acoustic guitar', 'nylon guitar', 'nylon', 'steel string', 'martin'],
+    'cleanguitar': ['clean guitar', 'electric guitar', 'guitar'], 'neckguitar': ['clean guitar', 'electric guitar', 'guitar'],
+    'rhythmgtr': ['rhythm guitar', 'electric guitar'], 'telegtr': ['tele', 'telecaster', 'country guitar', 'electric guitar'],
+    'twang': ['twang', 'baritone guitar', 'surf guitar'], 'surfguitar': ['surf guitar', 'twang', 'electric guitar'],
+    'grungegtr': ['distorted guitar', 'grunge', 'crunch guitar'], 'metalgtr': ['metal guitar', 'distorted guitar', 'high gain'],
+    'chuggtr': ['metal guitar', 'distorted guitar', 'high gain'],
+    'ebass': ['electric bass', 'bass guitar', 'p bass', 'precision', 'jazz bass', 'fingered bass', 'finger bass'],
+    'fingerbass': ['finger bass', 'fingered bass', 'electric bass', 'bass guitar', 'jazz bass', 'p bass'],
+    'pickbass': ['pick bass', 'picked bass', 'electric bass', 'bass guitar', 'p bass'],
+    'slapbass': ['slap bass', 'slap'], 'braam': ['braam', 'low brass', 'trombone', 'trombones', 'tuba', 'brass', 'horns', 'horn'],
 }
 # articulation words: a long-note part never picks a short-note sound (and the reverse) while a better one exists
+# (2.32) words that rule a saved sound out for a part (an acoustic guitar is never the clean electric, a bass never a guitar)
+NOT_WORDS = {r: ('acoustic', 'nylon', 'bass') for r in ('guitar', 'cleanguitar', 'neckguitar', 'rhythmgtr', 'telegtr', 'surfguitar',
+                                                         'grungegtr', 'metalgtr', 'chuggtr')}
+NOT_WORDS.update({'acguitar': ('electric', 'bass', 'distorted'), 'ebass': ('synth', 'sub', '808', 'reese', 'acoustic', 'upright'),
+                  'fingerbass': ('synth', 'sub', '808', 'reese', 'acoustic', 'upright', 'slap'),
+                  'pickbass': ('synth', 'sub', '808', 'reese', 'acoustic', 'upright', 'slap')})
 SHORT_WORDS = ('spiccato', 'staccato', 'short', 'pizz', 'pizzicato', 'marcato', 'ostinato')
 LONG_ROLES = {'strings', 'violin', 'slowstrings', 'cello', 'viola', 'contrabass', 'tremolo', 'horn', 'brass', 'choir', 'vox', 'braam',
               'violins', 'violas', 'trombone', 'tuba', 'trumpet', 'bassoon', 'contrabassoon'}
@@ -346,6 +432,8 @@ def recipe_for(patch_id, tone=0.0):
     r = dict(params=params, required=list(p.get('required', [])))
     if p.get('program'):
         r['program'] = p['program']
+    if p.get('range'):
+        r['range'] = list(p['range'])
     return r
 
 
@@ -438,7 +526,7 @@ def _user_sounds(role, sounds):
     for s in mine:
         n = s['name'].lower()
         rank = next((i for i, w in enumerate(words) if _has(w, n)), None)
-        if rank is None:
+        if rank is None or any(_has(w, n) for w in NOT_WORDS.get(role, ())):
             continue
         short = any(_has(w, n) for w in SHORT_WORDS)
         if role in LONG_ROLES and short:
@@ -462,15 +550,22 @@ def _user_sound(role, sounds, rng=None):
     return rng.choice(best) if (rng and len(best) > 1) else best[0]
 
 
-def ordered(cands, style):
-    """Candidates with the genre's preferred plugin families first (stable otherwise); genre-locked patches dropped."""
+def ordered(cands, style, dist=False, layer=None):
+    """Candidates with the genre's preferred plugin families first (stable otherwise); genre-locked patches dropped, and
+    clean sampled guitars dropped for distorted parts / heavy genres."""
     cands = [c for c in cands if not PATCHES[c].get('only') or style in PATCHES[c]['only']]
+    if dist or style in dist_styles():
+        cands = [c for c in cands if not PATCHES[c].get('clean')]
+    if style in metal_styles():
+        cands = [c for c in cands if not PATCHES[c].get('no_metal')]
+    if layer:
+        cands = [c for c in cands if layer not in PATCHES[c].get('no_layer', ())]
     pref = STYLE_PREF.get(style, [])
     rank = {c: i for i, c in enumerate(cands)}
     return sorted(cands, key=lambda c: (pref.index(PATCHES[c]['player']) if PATCHES[c]['player'] in pref else len(pref), rank[c]))
 
 
-def choose(inst, style, category, plugins=None, sounds=None, rng=None):
+def choose(inst, style, category, plugins=None, sounds=None, rng=None, dist=False, layer=None):
     """-> (kind, id, label) for this part, or None to keep the built-in sound.
     With an rng (one per song and part) the pick varies between every suitable patch of the plugins you have - the
     genre's preferred plugin stays the likeliest - instead of always using the first one."""
@@ -479,10 +574,10 @@ def choose(inst, style, category, plugins=None, sounds=None, rng=None):
     if s:
         return ('user', s['id'], s['name'])
     cands = list(ROLE_PATCHES.get(inst, []))
-    if not cands or (category != 'Electronic' and inst not in ANY_CATEGORY):
+    if not cands or (category != 'Electronic' and inst not in ANY_CATEGORY) or style in ROLE_AVOID.get(inst, ()):
         return None
     avail = []
-    for c in ordered(cands, style):
+    for c in ordered(cands, style, dist, layer):
         path = player_path(PATCHES[c]['player'], plugins)
         if path:
             avail.append((c, path))
@@ -530,7 +625,8 @@ def assign(st, opts, log=None):
         if t.get('rig_role'):                              # a specific articulation (e.g. low brass marcato) first
             s_ = _user_sound(t['rig_role'], sounds, rng)
             pick = ('user', s_['id'], s_['name']) if s_ else None
-        pick = pick or choose(base, style, cat, plugins, sounds, rng)
+        dist = bool((t.get('p') or {}).get('dist') or t.get('amp'))
+        pick = pick or choose(base, style, cat, plugins, sounds, rng, dist, t['layer'])
         if not pick:
             continue
         kind, ident, extra = pick
@@ -589,7 +685,7 @@ def plan(style, category=None):
         if t['layer'] not in MELODIC_ROLES:
             continue
         inst = t['inst'][3:] if t['inst'].startswith('sf:') else t['inst']
-        pick = choose(inst, style, category, plugins, sounds)
+        pick = choose(inst, style, category, plugins, sounds, dist=bool((t.get('p') or {}).get('dist')), layer=t['layer'])
         row = dict(layer=t['layer'], inst=inst, uses=None)
         if pick:
             kind, ident, extra = pick
@@ -598,7 +694,8 @@ def plan(style, category=None):
             row['hint'] = 'save a piano sound you like (e.g. LABS "Soft Piano") and name it "piano"'
         elif inst in SAMPLER_ROLES and category == 'Orchestral':   # band / folk genres keep their own fiddle, horns ...
             row['hint'] = 'save a BBC Symphony Orchestra / LABS sound named after this part (e.g. "BBC ' + ORCH_HINT.get(inst, inst) + '")'
-        cands = ordered(ROLE_PATCHES.get(inst, []), style) if (category == 'Electronic' or inst in ANY_CATEGORY) else []
+        cands = ordered(ROLE_PATCHES.get(inst, []), style, bool((t.get('p') or {}).get('dist')), t['layer']) \
+            if (category == 'Electronic' or inst in ANY_CATEGORY) and style not in ROLE_AVOID.get(inst, ()) else []
         using = PATCHES[pick[1]]['player'] if pick and pick[0] == 'patch' else None
         for c in cands:                                        # better plugins than the one in use, best first
             pl = PATCHES[c]['player']

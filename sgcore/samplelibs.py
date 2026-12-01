@@ -471,6 +471,31 @@ def plays(name):
     return has(what, 'sus')
 
 
+_CLIPPED = {}
+
+
+def clipped_short(inst):
+    """(2.32) True when an instrument's short (staccato) recordings are clipped at the source - Growlybass's staccato
+    notes sit flat at full scale for up to 180 samples a note, so the bass in holiday, Motown, funk ... sounded fuzzy and
+    clippy. Those notes are played from the clean sustained recording instead, cut short."""
+    if inst not in _CLIPPED:
+        bad = 0
+        try:
+            for lib in LIB_ORDER:
+                es = _index(lib).get((inst, 'short')) or []
+                for e in es[:6]:
+                    a = np.abs(_load(lib, e))
+                    pk = float(a.max())
+                    if pk > 0.995 and int((a > pk * 0.999).sum()) >= 8:
+                        bad += 1
+                if es:
+                    break
+        except Exception:
+            bad = 0
+        _CLIPPED[inst] = bad >= 2
+    return _CLIPPED[inst]
+
+
 def orch_note(name, midi, dur, vel, rr_key):
     kind, what = ORCH[name]
     if kind in ('section', 'brass'):
@@ -482,9 +507,14 @@ def orch_note(name, midi, dur, vel, rr_key):
         inst, art = what, 'ring'
     else:
         inst, art = what, 'sus'
+    damp = False
     if art == 'sus' and dur < SHORT_NOTE and has(inst, 'short'):
-        art = 'short'
-    x = note(inst, art, midi, dur, vel, rr_key, release=0.35 if inst in ('violins', 'violas', 'celli', 'basses') else 0.22)
+        if clipped_short(inst):
+            damp = True                                      # a muted short note from the clean sustain
+        else:
+            art = 'short'
+    rel = 0.07 if damp else (0.35 if inst in ('violins', 'violas', 'celli', 'basses') else 0.22)
+    x = note(inst, art, midi, dur, vel, rr_key, release=rel)
     if x is None and art != 'sus':
         x = note(inst, 'sus', midi, dur, vel, rr_key)
     if x is not None and kind == 'section' and art in ('sus', 'trem') and inst in ('violins', 'violas'):

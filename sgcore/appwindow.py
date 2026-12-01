@@ -99,6 +99,23 @@ class Bridge:
         self.reveal(dest)
         return dict(ok=True, path=dest)
 
+    def pick_plugin(self, folder=False):
+        """(2.32) 🎹 My plugins → Browse: pick a plugin (.vst3 file or bundle folder, zip, installer). Returns its path."""
+        import webview
+        try:
+            if folder:
+                got = self.window.create_file_dialog(webview.FOLDER_DIALOG, directory=os.path.expanduser('~'))
+            else:
+                got = self.window.create_file_dialog(
+                    webview.OPEN_DIALOG, directory=os.path.expanduser('~'), allow_multiple=False,
+                    file_types=('Plugins and installers (*.vst3;*.component;*.zip;*.exe;*.msi;*.pkg;*.dmg;*.tar.gz;*.tar.xz)',
+                                'All files (*.*)'))
+        except Exception as e:
+            return dict(ok=False, error=str(e))
+        if not got:
+            return dict(ok=False, cancelled=True)
+        return dict(ok=True, path=got if isinstance(got, str) else got[0])
+
     def reveal(self, path):
         try:
             if sys.platform == 'win32':

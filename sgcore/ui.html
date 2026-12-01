@@ -2457,7 +2457,7 @@ async function vstModal(){
   const V=await api('/api/vst',{});
   $('#modalBox').className='box wide';
   const plug=V.plugins.map((p,i)=>`<div class="pl" style="grid-template-columns:1fr auto"><div><span class="n">${esc(p.name)}</span> <span class="tag inst">${p.format.toUpperCase()}</span><div class="m">${esc(p.folder)}</div></div>
-      <div class="row"><input type="text" data-nm="${i}" placeholder="name this sound" style="width:150px"><button class="mini acc" data-cr="${i}" ${V.available?'':'disabled'}>Create sound…</button></div></div>`).join('');
+      <div class="row"><input type="text" data-nm="${i}" placeholder="name this sound" style="width:150px"><button class="mini acc" data-cr="${i}" ${V.available?'':'disabled'}>Create sound…</button>${p.folder==='plugins folder'?`<button class="mini" data-prm="${i}" title="Delete it from your plugins folder">✕</button>`:''}</div></div>`).join('');
   const snd=V.sounds.map(s=>`<div class="pl" style="grid-template-columns:1fr auto"><div><span class="n">${esc(s.name)}</span> <span class="m">${esc(s.plugin)}</span>${s.ok?'':' <span class="tag no">plugin missing</span>'}</div>
       <div class="row"><button class="mini" data-tst="${esc(s.id)}">▶ Test</button><button class="mini" data-ed="${esc(s.id)}" data-path="${esc(s.path)}" data-name="${esc(s.name)}">✎ Edit</button><button class="mini" data-dl="${esc(s.id)}">✕</button></div></div>`).join('');
   $('#modalBox').innerHTML=`<h3>🎹 My plugins <span class="tag paid">EXPERIMENTAL</span></h3>
@@ -2474,7 +2474,16 @@ async function vstModal(){
       ${(V.real&&V.real.length)?`<div style="margin-top:8px"><b>Real orchestra instruments</b> <span class="hint">- pick any of these in a part's Sound dropdown</span>
         <div class="row" style="flex-wrap:wrap;gap:4px;margin-top:4px">${V.real.map(r=>`<span class="tag inst">${esc(r.name.replace(' (real)',''))}</span>`).join('')}</div></div>`
         :`<div class="hint" style="margin-top:6px">Download Strings and Brass &amp; woodwinds in 🎻 Recorded instruments to get 19 individual orchestra instruments here and in the Sound dropdowns.</div>`}</div>
-    <div class="row" style="margin:10px 0"><button class="mini" id="vFolder">📁 Open my plugins folder</button><button class="mini" id="vRescan">⟳ Rescan</button><span class="hint">Drop .vst3 files there, or install plugins normally - system folders are scanned too.</span></div>
+    <div class="sel dropzone" id="vDrop" style="margin:10px 0;border-style:dashed;text-align:center;padding:14px">
+      <b>➕ Add a plugin</b> - drop it here: a <b>.vst3</b> file or folder, a <b>.zip</b> with one inside, or the plugin's <b>installer</b> (.exe / .msi / .pkg)
+      <div class="row" style="justify-content:center;gap:6px;margin-top:8px"><button class="mini acc" id="vPick">Browse for a file…</button><button class="mini" id="vPickDir">Browse for a folder…</button>
+        <input type="text" id="vPath" placeholder="…or paste a path" style="width:220px"><button class="mini" id="vPathGo">Add</button><input type="file" id="vFile" style="display:none" accept=".vst3,.component,.zip,.exe,.msi,.pkg,.dmg,.gz,.xz"></div>
+      <div class="hint" style="margin-top:6px">Plugin files are copied into your plugins folder; an installer is scanned (Microsoft Defender, and VirusTotal if you saved a key in 🎚 Free synths) and then run.
+        <b>Free guitars &amp; basses:</b> <a href="https://www.amplesound.net/en/download.asp" target="_blank" rel="noopener">Ample Guitar M Lite &amp; Ample Bass P Lite ↗</a> -
+        download them, drop the installer (or the .vst3) here, and acoustic guitar and electric bass parts in every genre play through them automatically.
+        Or save a sound from any guitar/bass plugin with a name like “acoustic guitar”, “clean guitar”, “electric bass” or “slap bass”.</div>
+      <pre id="vImpLog" class="hint" style="max-height:140px;overflow:auto;text-align:left;margin:6px 0 0;display:none"></pre></div>
+    <div class="row" style="margin:10px 0"><button class="mini" id="vFolder">📁 Open my plugins folder</button><button class="mini" id="vRescan">⟳ Rescan</button><span class="hint">Plugins installed normally are found too - system folders are scanned.</span></div>
     <div id="vMsg" class="hint"></div>
     <h3 style="margin-top:12px">My VST sounds</h3>${snd||'<div class="hint">None yet — create one from a plugin below.</div>'}<div id="vPlay"></div>
     <h3 style="margin-top:16px">Plugins found (${V.plugins.length})</h3>${plug||'<div class="hint">No VST3/AU plugins found. Install some (see 🔌 My plugins for free ones) or drop them in your plugins folder.</div>'}
@@ -2483,6 +2492,36 @@ async function vstModal(){
   if($('#vInst')) $('#vInst').onclick=async()=>{ $('#vInst').disabled=true; $('#vInst').textContent='Installing…'; const {job}=await api('/api/vst/install',{});
     pollJob(job, async j=>{ $('#vLog').textContent+=(j.results[0]&&j.results[0].ok)?'\nDone! VST support is installed.':'\nInstall failed - see above. You can also run:  python -m pip install pedalboard'; if(j.results[0]&&j.results[0].ok) setTimeout(vstModal,1200); }, l=>$('#vLog').textContent=l); };
   $('#vFolder').onclick=()=>api('/api/open',{path:'plugins'});
+  // (2.32) add a plugin: drop / browse / paste a path -> copied into the plugins folder, or its installer is run
+  const impLog=t=>{ const l=$('#vImpLog'); l.style.display=''; l.textContent=t; l.scrollTop=1e9; };
+  const impRun=async body=>{ impLog('Starting…'); const {job,error}=await api('/api/vst/import',body); if(error){ impLog(error); return; }
+    pollJob(job, async j=>{ const r=j.results[0]||{}; if(j.status==='done'){ impLog((j.log||[]).join('\n')+'\nDone!'+(r.installed?' Installed - rescanning…':''));
+        await refreshMeta(); setTimeout(vstModal,1200); } else impLog((j.log||[]).filter(x=>!/^Traceback|^  File/.test(x)).join('\n')+'\nCould not add it: '+(j.error||'unknown error')); },
+      l=>impLog(l)); };
+  const impUpload=async files=>{ if(!files.length) return; const batch=Math.random().toString(36).slice(2,12)+Date.now().toString(36);
+    let done=0; const total=files.reduce((a,f)=>a+f.file.size,0)||1, sent={v:0};
+    for(const f of files){ impLog(`Copying into Studio Lab… ${Math.round(sent.v/total*100)}% (${f.rel})`);
+      const r=await upload(`/api/upload/plugin?batch=${batch}&rel=${encodeURIComponent(f.rel)}`, f.file);
+      if(!r||r.error){ impLog('Upload failed: '+((r&&r.error)||'unknown error')); return; } sent.v+=f.file.size; done++; }
+    impRun({batch}); };
+  const walk=async (entry, out)=>{ if(entry.isFile){ out.push({rel:entry.fullPath.replace(/^\/+/,''), file:await new Promise((ok,no)=>entry.file(ok,no))}); return; }
+    const rd=entry.createReader(); let batch; do { batch=await new Promise((ok,no)=>rd.readEntries(ok,no)); for(const e of batch) await walk(e,out); } while(batch.length); };
+  const dz=$('#vDrop');
+  dz.addEventListener('dragover',e=>{ e.preventDefault(); dz.style.borderColor='var(--acc,#7c5cff)'; });
+  dz.addEventListener('dragleave',()=>dz.style.borderColor='');
+  dz.addEventListener('drop',async e=>{ e.preventDefault(); e.stopPropagation(); dz.style.borderColor=''; $('#dropHint').style.display='none';
+    const ents=[...(e.dataTransfer.items||[])].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+    const files=[]; if(ents.length){ impLog('Reading what you dropped…'); for(const en of ents) await walk(en, files); }
+    else for(const f of e.dataTransfer.files) files.push({rel:f.name, file:f});
+    impUpload(files); });
+  const bridge=window.pywebview&&window.pywebview.api&&window.pywebview.api.pick_plugin;
+  $('#vPick').onclick=async()=>{ if(bridge){ const r=await window.pywebview.api.pick_plugin(false); if(r&&r.ok) impRun({path:r.path}); else if(r&&r.error) impLog(r.error); } else $('#vFile').click(); };
+  $('#vPickDir').onclick=async()=>{ if(bridge){ const r=await window.pywebview.api.pick_plugin(true); if(r&&r.ok) impRun({path:r.path}); else if(r&&r.error) impLog(r.error); }
+    else impLog('In a web browser, drag the .vst3 folder onto this box instead (or paste its path).'); };
+  $('#vFile').onchange=e=>impUpload([...e.target.files].map(f=>({rel:f.name, file:f})));
+  $('#vPathGo').onclick=()=>{ const p=$('#vPath').value.trim(); if(p) impRun({path:p}); };
+  $$('#modalBox [data-prm]').forEach(b=>b.onclick=async()=>{ const p=V.plugins[+b.dataset.prm]; if(!confirm('Delete '+p.name+' from your plugins folder?')) return;
+    const r=await api('/api/vst/remove_plugin',{path:p.path}); if(r.error) $('#vMsg').textContent=r.error; else { await refreshMeta(); vstModal(); } });
   $('#vRescan').onclick=()=>vstModal();
   $('#vOrch').onclick=()=>orchModal(V);
   $('#vReal').onclick=e=>{ e.preventDefault(); libModal(); };

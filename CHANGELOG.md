@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.32.0
+Free guitar and bass plugins, add any plugin by dropping it in, a check of every genre's plugin choices, and a clean bass in the Christmas genres.
+
+- **Christmas bass fixed (and every genre on the recorded electric bass):**
+  - **What was wrong:** the electric bass library's short (staccato) recordings are clipped at the source - every one sits flat at full scale. Holiday and Christmas wall-of-sound basses are almost all short notes, so the bass sounded fuzzy and clippy (Motown, funk, disco, rock ... too).
+  - **Now:** short notes play the clean sustained recording, cut short with a quick damped release. A library whose short notes are clipped is detected automatically.
+  - **Peaks:** recorded basses (electric, upright, cello / double-bass lines) get a smooth DI compressor and a look-ahead peak limiter, so the pluck spike no longer drives the master limiter. Measured on holiday: stem peak +2.8 dB → -0.4 dB, high-end grit 28% → 9%, no clipped samples.
+- **Free guitars and basses (Ample Sound):**
+  - **Ample Guitar M Lite** (Martin acoustic) plays acoustic guitar parts in every genre: bossa nova, bluegrass, flamenco, gypsy jazz, reggaeton, balearic, smooth jazz ...
+  - **Ample Bass P Lite** (Fender P-bass) plays electric, finger and pick bass parts: funk, disco, Motown, soul, rock, punk, country, afrobeat ...
+  - **An Ample electric guitar** (T / LP / SC, paid), if you own one, plays clean electric parts (R&B, neo soul, math rock, highlife, chillwave).
+  - **What stays as it is:** distorted parts, metal / grunge genres, the played double-tracked rock guitars, slap and upright bass.
+  - **Note range:** notes are kept inside the instrument's playable range, so nothing lands on a keyswitch.
+  - Old and new file names are recognised (Ample Guitar M Lite II, AGML4, ABP Lite II, ABPL4 ...).
+- **Guitar and bass sounds from any plugin:** save a sound with a name like "acoustic guitar", "clean guitar", "electric bass", "finger bass" or "slap bass" (Shreddage, LABS guitars, MODO BASS ...) and those parts use it. An acoustic sound never plays an electric part, and a synth or sub bass never plays an electric-bass part.
+- **➕ Add a plugin** (🎹 My plugins):
+  - **Drop it on the box:** a .vst3 file or bundle folder, a zip with one inside, or the maker's installer (.exe / .msi / .pkg). Large files stream straight to disk.
+  - **Or:** Browse for a file, Browse for a folder, or paste a path.
+  - **What happens:** plugin files are copied into your plugins folder. An installer is scanned (Microsoft Defender, plus VirusTotal with your key) and then run. A zip that holds only an installer runs that installer.
+  - **Refused, with the reason:** VST2 (.dll) and CLAP plugins.
+  - **Removing:** a plugin in your plugins folder now has a ✕ to delete it.
+- **Every genre's plugin choices checked:**
+  - **Electro swing, big beat, baile funk, luxury / hard trap:** brass stays sampled horns, not a synth brass stab.
+  - **Drill, cinematic trap, orchestral hip-hop, trip-hop, luxury rap:** strings stay orchestral, not Juno strings.
+  - **Psytrance:** the bass is no longer a 303 bassline (the 303 acid lead stays).
+  - **Synthwave:** the guitar solo is never a clean sampled guitar.
+- **Fixed:** the 🎚 Free synths page could fail to open, because plugins like Vital, TyrellN6 and sfizz in "Also used when you have them" had no matcher.
+
 ## 2.31.0
 Play a melody, chords or a bassline on your computer keys or a MIDI keyboard, and Studio Lab writes a song around it.
 

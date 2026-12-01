@@ -127,6 +127,16 @@ KNOWN = [
          plays='plays free SFZ instrument libraries (free guitars, drums, pianos) - Studio Lab already plays the Salamander grand '
                'and the other real libraries itself; its '
                'installer is an app, so install it yourself, then save a sound in it'),
+    dict(id='ample_ac', name='Ample Guitar M Lite (acoustic guitar)', url='https://www.amplesound.net/en/download.asp',
+         plays='free sampled Martin acoustic guitar - acoustic parts in bossa nova, bluegrass, flamenco, folk, reggaeton, '
+               'balearic and smooth jazz play through it. Ample only offers an installer (free account may be needed): install '
+               'it, or drop its .vst3 into 🎹 My plugins, and it is used automatically'),
+    dict(id='ample_bass', name='Ample Bass P Lite (electric bass)', url='https://www.amplesound.net/en/download.asp',
+         plays='free sampled Fender Precision bass - the electric, finger and pick bass parts of funk, disco, rock, soul, '
+               'motown, country and more play through it. Install it, or drop its .vst3 into 🎹 My plugins'),
+    dict(id='ample_el', name='Ample Guitar T / LP / SC (electric, paid)', url='https://www.amplesound.net',
+         plays='if you own an Ample electric guitar, clean electric parts (R&B, neo soul, math rock, highlife, chillwave '
+               'leads) play through it; distorted rock and metal guitars keep Studio Lab\'s own played guitars'),
     dict(id='byod', name='BYOD (Build Your Own Distortion)', url='https://chowdsp.com/products.html',
          plays='guitar distortion - pick it as an effect on guitar parts (only offered with an installer, so install it yourself)'),
 ]
@@ -445,15 +455,16 @@ def status():
                         size=p['size'], installed=len(found) >= need, partial=0 < len(found) < need,
                         version=rec.get(p['id'], {}).get('version'), paths=paths, checks=rec.get(p['id'], {}).get('checks')))
     for pid, r in rec.items():
-        if pid not in BY_ID and not r.get('app') and any(os.path.exists(f) for f in r.get('files', [])):
+        if pid not in BY_ID and not r.get('app') and not r.get('user') and any(os.path.exists(f) for f in r.get('files', [])):
             out.append(dict(id=pid, name=', '.join(os.path.splitext(os.path.basename(f))[0] for f in r.get('files', [])),
                             maker='', license='', size='', page='', installed=True, partial=False, version=r.get('version'),
                             retired=True, paths=r.get('files', []),
                             plays='no longer offered for download - still used while installed; remove it if you prefer'))
     known = []
-    for k in KNOWN:
-        from .vstrigs import PLAYERS
-        hit = [x['path'] for x in plugins if PLAYERS[k['id']]['match'](x['path'])]
+    from .vstrigs import PLAYERS, _matcher
+    for k in KNOWN:                                      # (2.32) not every one is a rig player (Vital, sfizz ...): match by name
+        m = PLAYERS[k['id']]['match'] if k['id'] in PLAYERS else _matcher(k['name'].split(' (')[0].lower().replace('-', ' '))
+        hit = [x['path'] for x in plugins if m(x['path'])]
         known.append(dict(k, installed=bool(hit), paths=hit, auto=installer_available(k['id'])))
     from .vsthost import broken
     bad = [dict(name=os.path.splitext(os.path.basename(p))[0], path=p, why=w) for p, w in broken().items()]
@@ -709,3 +720,176 @@ def install_app(pid, log=print, progress=None, vt_key=None, require_vt=False):
         return dict(ok=True, id=pid, version=asset['version'])
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+# ----------------------------------------------------------------------------- (2.32) drop in / import your own plugins
+# For free plugins that can't be downloaded automatically (Ample Guitar / Bass Lite, LABS, TAL, Vital ...): drop the
+# .vst3 (file or bundle folder), a zip with it inside, or the maker's installer onto 🎹 My plugins, or pick it there.
+# Plugin bundles are copied into Studio Lab's plugins folder; an installer is checked like the packs and then run.
+IMPORT_DIR = os.path.join(ROOT, '.plugin_import')
+INSTALLER_EXT = ('.exe', '.msi', '.pkg')
+IMPORT_MAX = 4 * 1024 * 1024 * 1024
+
+
+def import_staging(batch):
+    """Folder that holds one drop's uploaded files (batch: letters and digits only)."""
+    if not re.fullmatch(r'[A-Za-z0-9]{6,40}', batch or ''):
+        raise ValueError('bad upload id')
+    return os.path.join(IMPORT_DIR, batch)
+
+
+def staged_path(batch, rel):
+    """Where an uploaded file goes inside its batch; refuses anything that would leave it."""
+    base = import_staging(batch)
+    parts = [p for p in str(rel or '').replace('\\', '/').split('/') if p not in ('', '.')]
+    if not parts or any(p == '..' or ':' in p for p in parts):
+        raise ValueError('bad file name')
+    dst = os.path.join(base, *parts)
+    if not _inside(base, dst):
+        raise ValueError('bad file name')
+    return dst
+
+
+def _bundle_name(path):
+    return os.path.splitext(os.path.basename(path.rstrip('/\\')))[0]
+
+
+def _copy_bundle(b, log):
+    dst = os.path.join(PLUGIN_DIR, os.path.basename(b.rstrip('/\\')))
+    if os.path.realpath(b) == os.path.realpath(dst):
+        return dst
+    if os.path.isdir(dst) and not os.path.islink(dst):
+        shutil.rmtree(dst)
+    elif os.path.exists(dst):
+        os.remove(dst)
+    if os.path.isdir(b):
+        shutil.copytree(b, dst, symlinks=True)
+    else:
+        shutil.copy2(b, dst)
+    log('   added ' + os.path.basename(dst))
+    return dst
+
+
+def _scan_file(path, vt_key, log):
+    from . import safety
+    d = safety.defender_scan(path)
+    if d.get('ran'):
+        log('   ' + d['detail'])
+    if d['ran'] and not d['clean']:
+        raise RuntimeError(f"{os.path.basename(path)}: {d['detail']} - not added")
+    if vt_key:
+        v = safety.vt_check(path, sha256_of(path), vt_key, log)
+        log('   ' + v['detail'])
+        if v.get('ran') and not v.get('clean'):
+            raise RuntimeError(f"VirusTotal: {v['flagged']} of {v['engines']} engines flag {os.path.basename(path)} - not added")
+
+
+def import_plugin(src, log=print, vt_key=None):
+    """Add a plugin from a path on this computer: a .vst3 / .component (file or bundle folder), a folder holding
+    them, an archive (zip, tar, dmg on a Mac) or an installer (.exe / .msi / .pkg, run after a Defender scan).
+    Returns dict(ok, added=[names], installed=bool)."""
+    src = os.path.abspath(os.path.expanduser(str(src or '').strip().strip('"')))
+    if not os.path.exists(src):
+        raise RuntimeError('that file or folder was not found: ' + src)
+    low = src.lower().rstrip('/\\')
+    os.makedirs(PLUGIN_DIR, exist_ok=True)
+    if low.endswith(('.dll', '.vst', '.so')) and not os.path.isdir(src):
+        raise RuntimeError('that is a VST2 plugin - Studio Lab plays VST3 (and Audio Units on a Mac). Most makers ship '
+                           'both: look for the .vst3 in the same download or installer')
+    if low.endswith('.clap'):
+        raise RuntimeError('that is a CLAP plugin - Studio Lab plays VST3 (and Audio Units on a Mac); use the .vst3 version')
+    if low.endswith(INSTALLER_EXT) or (low.endswith('.dmg') and host_os() == 'mac' and not os.path.isdir(src)):
+        log(f'Checking {os.path.basename(src)} ...')
+        _scan_file(src, vt_key, log)
+        code = run_installer(src, log)
+        if code not in (0, 3010):
+            raise RuntimeError(f'the installer stopped (code {code}) - it may have been cancelled')
+        log('Installed. Plugins in the standard VST3 folders are found automatically.')
+        return dict(ok=True, added=[], installed=True)
+    work = None
+    try:
+        if os.path.isdir(src):
+            found = [src] if low.endswith(('.vst3', '.component')) else find_bundles(src)
+            inst = [] if found else [os.path.join(r, f) for r, _, fs in os.walk(src) for f in fs
+                                     if f.lower().endswith(INSTALLER_EXT) and not re.search(r'uninst', f, re.I)]
+        elif low.endswith('.vst3') or low.endswith('.component'):
+            found, inst = [src], []
+        elif low.endswith(ARCHIVES):
+            log(f'Unpacking {os.path.basename(src)} ...')
+            work = tempfile.mkdtemp(prefix='sl_imp_')
+            keep = lambda n: n.lower().endswith(INSTALLER_EXT + ARCHIVES) or \
+                any(seg.lower().endswith(('.vst3', '.component')) for seg in n.replace('\\', '/').split('/'))
+            unpack(src, work, log, keep=keep)
+            found = find_bundles(work)
+            inst = [] if found else [os.path.join(r, f) for r, _, fs in os.walk(work) for f in fs
+                                     if f.lower().endswith(INSTALLER_EXT) and not re.search(r'uninst', f, re.I)]
+        else:
+            raise RuntimeError('drop a .vst3 plugin, a folder or zip with one inside, or the plugin\'s installer')
+        if not found and inst:
+            run = max(inst, key=os.path.getsize)
+            log(f'No plugin files inside - running its installer {os.path.basename(run)} ...')
+            return import_plugin(run, log, vt_key)
+        if not found:
+            raise RuntimeError('no VST3 plugin found in there (VST2 .dll and CLAP plugins are not supported)')
+        bad = [b for b in found if not complete(b)]
+        if bad:
+            raise RuntimeError(', '.join(os.path.basename(b) for b in bad) + ' is incomplete (its program file is '
+                               'missing - antivirus software may have removed it)')
+        added = []
+        for b in found:
+            for root, _, files in os.walk(b) if os.path.isdir(b) else [(os.path.dirname(b), [], [os.path.basename(b)])]:
+                for f in files:
+                    fp = os.path.join(root, f)
+                    if f.lower().endswith(('.vst3', '.dll', '.dylib', '.so')) and not os.path.islink(fp):
+                        _scan_file(fp, None, log)            # Defender (Windows) on the program files themselves
+            _copy_bundle(b, log)
+            added.append(_bundle_name(b))
+        rec = _record()
+        for n in added:
+            rec['user:' + n] = dict(files=[os.path.join(PLUGIN_DIR, os.path.basename(b.rstrip('/\\'))) for b in found
+                                           if _bundle_name(b) == n], installed=int(time.time()), user=True)
+        _save_record(rec)
+        log('Added ' + ', '.join(added) + ' - it is in your plugins folder now.')
+        return dict(ok=True, added=added, installed=False)
+    finally:
+        if work:
+            shutil.rmtree(work, ignore_errors=True)
+
+
+def import_batch(batch, log=print, vt_key=None):
+    """Import everything uploaded in one drop (see staged_path), then clear the staging folder."""
+    base = import_staging(batch)
+    if not os.path.isdir(base):
+        raise RuntimeError('nothing was uploaded')
+    try:
+        items = [os.path.join(base, n) for n in sorted(os.listdir(base))]
+        added, installed, errors = [], False, []
+        for it in items:
+            try:
+                r = import_plugin(it, log, vt_key)
+                added += r['added']
+                installed = installed or r['installed']
+            except Exception as e:
+                errors.append(f'{os.path.basename(it)}: {e}')
+                log('!! ' + errors[-1])
+        if not added and not installed:
+            raise RuntimeError('; '.join(errors) or 'nothing could be added')
+        return dict(ok=True, added=added, installed=installed, errors=errors)
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+
+
+def remove_plugin(path):
+    """Delete a plugin from Studio Lab's own plugins folder (never from system folders)."""
+    path = os.path.abspath(str(path or ''))
+    if not path.lower().endswith(('.vst3', '.component')) or not _inside(PLUGIN_DIR, path) or \
+            os.path.realpath(path) == os.path.realpath(PLUGIN_DIR) or not os.path.exists(path):
+        raise RuntimeError('only plugins in Studio Lab\'s own plugins folder can be removed here')
+    shutil.rmtree(path) if os.path.isdir(path) and not os.path.islink(path) else os.remove(path)
+    rec = _record()
+    for k in [k for k, r in rec.items() if path in r.get('files', [])]:
+        rec[k]['files'] = [f for f in rec[k]['files'] if f != path]
+        if not rec[k]['files']:
+            rec.pop(k)
+    _save_record(rec)
+    return dict(ok=True)

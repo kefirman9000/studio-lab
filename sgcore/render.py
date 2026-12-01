@@ -1143,6 +1143,8 @@ class Renderer:
             buf = _PART_FX[tcfg['inst']](buf, tcfg, self.spb)
         elif tcfg.get('amp') and (tcfg['inst'].startswith('real:') or tcfg['inst'] in ('guitar', 'mutedgtr')):
             buf = guitar_amp(buf, float(tcfg['amp']))
+        if tcfg['layer'] == 'bass' and tcfg['inst'].startswith('real:') and not tcfg.get('amp') and np.any(buf):
+            buf = real_bass_comp(buf)                     # (2.32) the DI compressor every recorded bass gets
         if tcfg.get('drive'):
             buf = (soft(buf * (1 + tcfg['drive'] * 3), 1.5) / (1 + tcfg['drive'])).astype(np.float32)
         if tcfg.get('gate'):
@@ -2069,6 +2071,25 @@ def _clip_full(x, ceiling_db=-1.0, knee_db=-0.5, out_db=0.8):
         u = np.where(a > k, np.sign(u) * (k + w * np.tanh((a - k) / w)), u)
         return signal.resample_poly(u, 1, 2, axis=-1)[..., :v.shape[-1]].astype(v.dtype)
     return chunked(seg, x)
+
+
+def real_bass_comp(buf):
+    """(2.32) A recorded bass (DI electric, upright, cello / double-bass line) has a 19-21 dB pluck spike over its body.
+    Set to its part level, those spikes went over full scale and the master limiter clamped on every note - heard as
+    a clippy, crunchy bass. A smooth compressor (10 ms detector, 3 ms attack, 120 ms release - slow enough never to
+    ride the waveform, so it adds no grit) evens the notes, as an engineer would on a bass DI."""
+    from .dsp import compressor, limiter
+    m = np.abs(buf).max(axis=0) if buf.ndim == 2 else np.abs(buf)
+    act = m[m > 1e-4 * max(1e-9, float(m.max()))]
+    if len(act) < 1000:
+        return buf
+    rms_db = 20 * np.log10(float(np.sqrt(np.mean(act.astype(np.float64) ** 2))) + 1e-12)
+    out = compressor(buf.astype(np.float64), thresh=rms_db + 5.0, ratio=4.0, attack=0.003, release=0.12, knee=6.0, win=0.01)
+    # ... and the 1-3 ms pick spike itself, which a 10 ms detector can't see: a look-ahead limiter 10 dB over the body
+    # (its gain is held over half a bass cycle, so it shapes the attack without distorting the note)
+    if out.ndim == 2:
+        out = limiter(out, ceiling_db=rms_db + 10.0, lookahead=0.004, release=0.06, hold=0.015, os=1)
+    return out.astype(np.float32)
 
 
 def peak_round(x, ceiling_db=-1.0, above_db=2.5):
