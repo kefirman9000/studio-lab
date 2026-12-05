@@ -1930,7 +1930,7 @@ Dark / UK dubstep: half-time at 140, deep clean sub with a slow wobbling mid-bas
   - chat (top): `chat` -29 dB · pan=0.2
   - ohat (top): `ohat` -30 dB
   - rim (top): `rim` -30 dB · pan=-0.25
-  - bass (bass): `wobble` -19 dB · sc=0.7 · alternatives ['reese', 'growl', 'fmbass', 'vowelwob', 'multiwob', 'tablewob', 'chopwob', 'fmgrowl', 'talkgrowl', 'reese_driven']
+  - bass (bass): `wobble` -19 dB · sc=0.7 · alternatives ['reese', 'growl', 'fmbass', 'vowelwob', 'multiwob', 'tablewob', 'chopwob', 'fmgrowl', 'talkgrowl', 'heldmid', 'reese_driven']
   - chords (chords): `warmpad` -27 dB · rev=0.6 · sc=0.5 · alternatives ['supersaw', 'strings', 'epiano', 'strings_wide', 'supersaw_wide']
   - pad (pad): `choir` -28 dB · rev=0.6 · sc=0.5 · alternatives ['warmpad', 'strings', 'warmpad_tape', 'strings_dark']
   - arp (arp): `pluck_saw` -27 dB · rev=0.4 · dly=0.35 · alternatives ['vibes', 'pluck_saw_wide', 'pluck_saw_dark']
@@ -2107,7 +2107,7 @@ Brostep: festival dubstep - snarling growls, wobbles and FM stabs trading bars i
   - clap (snare): `clap` -19 dB
   - chat (top): `chat` -27 dB · pan=0.2
   - crash (top): `crash` -27 dB
-  - bass (bass): `growl` -13 dB · sc=0.7 · alternatives ['wobble', 'screech', 'reese', 'vowelwob', 'multiwob', 'tablewob', 'chopwob', 'fmgrowl', 'talkgrowl', 'reese_driven', 'wobble_dark']
+  - bass (bass): `growl` -13 dB · sc=0.7 · alternatives ['wobble', 'screech', 'reese', 'vowelwob', 'multiwob', 'tablewob', 'chopwob', 'fmgrowl', 'talkgrowl', 'heldmid', 'reese_driven', 'wobble_dark']
   - chords (chords): `warmpad` -27 dB · rev=0.5 · sc=0.6 · alternatives ['synthbrass', 'supersaw', 'strings', 'stab', 'synthbrass_dark', 'stab_dark']
   - pad (pad): `choir` -28 dB · rev=0.5 · sc=0.6 · alternatives ['warmpad', 'glasspad', 'strings', 'glasspad_dark', 'warmpad_tape']
   - arp (arp): `pluck_saw` -28 dB · rev=0.3 · dly=0.4 · alternatives ['pluck', 'stab', 'pluck_saw_dark']
@@ -3411,7 +3411,7 @@ Wobble beat (simple): the plainest wobble track there is - one mono bass on long
   - snare (snare): `snare` -15 dB · rev=0.1
   - chat (top): `chat` -28 dB · pan=0.1
   - ohat (top): `ohat` -31 dB · pan=-0.15
-  - bass (bass): `flatbass` -11 dB · alternatives ['wobble', 'yoiwob', 'slowwob', 'darkwob', 'reesewob', 'brightwob', 'vowelwob', 'tablewob', 'talkgrowl']
+  - bass (bass): `flatbass` -11 dB · alternatives ['wobble', 'yoiwob', 'slowwob', 'darkwob', 'reesewob', 'brightwob', 'vowelwob', 'tablewob', 'talkgrowl', 'heldmid']
 - **Mix** {'lufs': -10.0, 'air': 0.3, 'low': 1.4, 'tone': [0.0, -3.8, -9.9, -17.0, -19.1, -18.4, -14.5, -10.4, -15.0], 'tone_amount': 0.35} · reverb 0.6 · sc_depth 0.0
 - **Other rules** {'sc_release': 0.45, 'delay_beats': 0.75, 'kit_override': {'kick': {'pitch': 56, 'decay': 4, 'drive': 1.0, 'punch': 90}, 'snare': {'tone': 200, 'snap': 1.4, 'decay': 9}}, 'snare_tracks': ['snare'], 'bass_gate': 0.97, 'chord_center': 64, 'strum': 0.0, 'voicing': 'close', 'lead_oct': 5, 'fill': False, 'ghosts': False, 'trap_hats': False, 'kick_track': 'kick', 'suggest': '', 'exact_pools': True, 'exact_form': True, 'own_progs': True, 'riff_alt': None, 'riff_lfo': True, 'riff_gen': True, 'bass_cycle': True, 'riff_accent': False, 'riff_glide': 0.5, 'riff_locked': True, 'lead_fixed': [[(0, 2, 12), (6, 2, 10), (12, 3, 7)], [(2, 2, 12), (8, 2, 15), (14, 2, 12)]], 'lead_fixed_lo': 55, 'no_toms': True, 'parent': 'flat_beat', 'roots': [2, 9, 4, 7, 5, 0], 'riff_moves': None, 'riff_alt_moves': None, 'riff_wobble_rates': {'calm': [1, 1, 0.5, 0.6666666666666666], 'busy': [0.5, 0.5, 0.25, 0.3333333333333333, 0.6666666666666666]}, 'riff_wobble_all': True, 'riff_wobble_fills': [[0.5, 0.5, 0.25, 0.25], [0.5, 0.5, 0.16666666666666666, 0.16666666666666666], [1, 1, 0.25, 0.125], [0.3333333333333333, 0.3333333333333333, 0.25, 0.25], [0.5, 0.25, 0.25, 0.125]], 'riff_fill_prob': 0.5, 'riff_keep_pattern': True}
 
