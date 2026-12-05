@@ -67,8 +67,27 @@ def test_clone():
     print('ok  clone a part: same notes on another synth, follows your edits')
 
 
+def test_heldmid():
+    """(2.34) the bright held-note mid-bass: a dominant sine sub under a bright mid, every kind of wobble code read."""
+    from scipy.signal import welch
+    from sgcore.deepwob import heldmid
+    p = dict(spb=60 / 140)
+    for mod in (None, 2, 0.25, 'lfo:1,0.5,0.25:2', 'cyc:0.5,0.5,1', 'cyc:0.25,0.25', 'fm:wah:0'):
+        y = heldmid(33, 1.8, p, 31, mod)
+        assert np.isfinite(y).all() and 0.2 < np.abs(y).max() < 1.5, mod
+    y = heldmid(33, 4 * 60 / 140, p, None, 2)[0]
+    f, P = welch(y, 44100, nperseg=8192)
+    tot = P[(f > 20) & (f < 11000)].sum()
+    assert P[(f > 20) & (f < 90)].sum() / tot > 0.6                    # the sub carries the weight
+    assert P[(f > 1000) & (f < 4000)].sum() / tot > 0.005               # ... under a bright mid
+    s = compose(Options(style='wobble_beat', seed=7, instruments={'bass': 'heldmid'}))
+    assert {t['name']: t['inst'] for t in s['st']['tracks']}['bass'] == 'heldmid'
+    print('ok  held-note mid-bass: sub-led, bright, reads every wobble code')
+
+
 def main():
     test_flat_beat()
+    test_heldmid()
     test_wobble_beat()
     test_clone()
     print('all good')

@@ -689,7 +689,8 @@ style('dubstep', 'Electronic', 'Dark / UK dubstep: half-time at 140, deep clean 
       master=dict(lufs=-8.0, air=1.2, low=1.8,
                   tone=[0.0, -7.5, -10.0, -15.4, -16.4, -14.1, -12.9, -15.6, -20.6]),  # classic UK records' balance
       form_scale=1.75,
-      pools=dict(bass=['wobble', 'reese', 'growl', 'fmbass', 'vowelwob', 'multiwob', 'tablewob', 'chopwob', 'fmgrowl', 'talkgrowl'],
+      pools=dict(bass=['wobble', 'reese', 'growl', 'fmbass', 'vowelwob', 'multiwob', 'tablewob', 'chopwob', 'fmgrowl', 'talkgrowl',
+                       'heldmid'],
                  chords=['warmpad', 'supersaw', 'strings', 'epiano'],
                  pad=['choir', 'warmpad', 'strings', 'vox'],
                  arp=['bell', 'celesta', 'pluck_saw', 'vibes'],
@@ -3747,7 +3748,8 @@ style('brostep', 'Electronic', 'Brostep: festival dubstep - snarling growls, wob
               T('lead', 'lead', 'supersaw_lead', rev=0.3, sc=0.4, db=-19)],
       master=dict(tone=[0.0, -5.3, -10.6, -15.2, -15.9, -17.8, -18.1, -18.2, -20.5], lufs=-7.5, air=1.6, low=2.0, drive=0.25),
       form_scale=1.75,
-      pools=dict(bass=['growl', 'wobble', 'screech', 'reese', 'vowelwob', 'multiwob', 'tablewob', 'chopwob', 'fmgrowl', 'talkgrowl'],
+      pools=dict(bass=['growl', 'wobble', 'screech', 'reese', 'vowelwob', 'multiwob', 'tablewob', 'chopwob', 'fmgrowl', 'talkgrowl',
+                       'heldmid'],
                  chords=['warmpad', 'synthbrass', 'supersaw', 'strings', 'stab'],
                  pad=['choir', 'warmpad', 'glasspad', 'strings'],
                  arp=['pluck_saw', 'bell', 'pluck', 'stab'],
@@ -14052,4 +14054,4 @@ derive('wobble_beat', 'flat_beat', 'Electronic',
                T('bass', 'bass', 'flatbass', db=-11, p=dict(snap=0, lfo=1.0, lo=170, hi=5000, res=0.84))],
        master=dict(lufs=-10.0, air=0.3, low=1.4, tone=FLAT_TONE, tone_amount=0.35),
        pools=dict(bass=['flatbass', 'wobble', 'yoiwob', 'slowwob', 'darkwob', 'reesewob', 'brightwob', 'vowelwob',
-                        'tablewob', 'talkgrowl']))    # a different wobble synth from song to song
+                        'tablewob', 'talkgrowl', 'heldmid']))    # a different wobble synth from song to song

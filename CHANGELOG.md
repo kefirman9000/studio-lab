@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.34.0
+A new bass: a bright mid-bass that holds its notes over a big gliding sub.
+
+- **Bright held-note mid-bass** (new bass synth, `heldmid`, in Wobble Beat, Dubstep and Brostep):
+  - **Where it comes from:** four polished 140 BPM electro-dubstep and 2-step remix drops, measured note by note. Their bass doesn't wobble all the time. It holds long notes, slides into the next one and moves in short bursts.
+  - **The sub does the work:** a pure sine at 40-55 Hz carries about 80 % of the bass, holds each note and glides with it.
+  - **The mid layer:** a detuned, driven saw stack with an octave on top, bright up to about 3-4 kHz (its centre around 1.3-1.4 kHz, like the reference drops). Each note has its own brightness, and the filter only breathes a little across the bar.
+  - **Chops:** when the song asks for 16ths or faster, the mid layer chops in tight gated stutters. Now and then a long note chops its last half beat in 32nds, the way the reference drops end a phrase.
+  - **Reads every wobble code:** plain beats-per-cycle, Wobble Beat's beat-grid `lfo:` codes and the line's own note rhythm (`cyc:`).
+  - **Pick it yourself:** choose "Bright held-note mid-bass" as the bass sound in any genre.
+
 ## 2.33.0
 Two simple bass-loop genres, a wobble that stays on the beat, and ⧉ Clone for any part.
 

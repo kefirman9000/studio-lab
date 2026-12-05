@@ -545,3 +545,98 @@ NEW_2121B = (('logdrum_sine', logdrum_sine, 'Sine log drum (pitch scoop, saturat
              ('amapad_saw', amapad_saw, 'Breathing supersaw pad (slow LFO filter, pitch warble)', 90, ('pad', 'chords')),
              ('amastab_saw', amastab_saw, 'Scooping supersaw stab (pitch scoop + filter snap)', 90, ('chords',)))
 NEW_290 = NEW_290 + NEW_2121B
+
+
+# ---- (2.34) bright held-note mid-bass, measured from four polished electro-dubstep / 2-step reference drops ----
+#   - the sub is everything (75-90 % of the energy, a pure sine at 40-55 Hz): long held notes that glide into each
+#     other and duck 10-14 dB under the kick;
+#   - above it a bright, saw-rich mid layer (harmonics right up to ~3 kHz, spectral centre ~1.3-1.5 kHz) that HOLDS
+#     each note rather than wobbling all the time: its brightness is set per note and drifts at most once per bar;
+#   - the movement comes in bursts: tight 16th / 32nd chops of the mid at the end of a phrase, and the odd octave jump;
+#   - slides everywhere: the sub and the mid glide together into the next note.
+
+def _glide_freq(f, n, glide, tau=0.06):
+    """Per-sample frequency that slides from the previous note (`glide`, a MIDI note) into this one."""
+    if glide is None:
+        return np.full(n, f)
+    t = np.arange(n) / SR
+    g = float(mtof(glide))
+    return f * (g / f) ** np.exp(-t / tau)
+
+
+def _heldmid_phase(mod, n, spb, p):
+    """LFO phase (0..1) for heldmid and whether it is fast enough to chop (a 16th or quicker): a plain number of beats
+    per cycle, 'lfo:rates:beat' (on the song's beat grid) or 'cyc:0.5,1,...' (the line's note rhythm read as the LFO)."""
+    from .flatbeat import cycle_phase, wobble_phase, wobble_spec
+    if isinstance(mod, str) and mod.startswith('cyc:'):
+        try:
+            cyc = [float(v) for v in mod[4:].split(',') if v and float(v) > 0]
+        except ValueError:
+            cyc = []
+        if cyc:
+            return cycle_phase(cyc, spb, n), min(cyc) <= 0.26
+    rates, beat = wobble_spec(mod)
+    if rates:
+        if beat is not None or len(rates) > 1:
+            return wobble_phase(rates, spb, n, beat), min(rates) <= 0.26
+        hz = _rate(rates[0], p, 2.0)
+        return (np.arange(n) / SR * hz) % 1.0, rates[0] <= 0.26
+    return (np.arange(n) / SR * _rate(None, p, 2.0)) % 1.0, False
+
+
+def heldmid(m, dur, p, glide=None, mod=None):
+    """Bright held-note mid-bass: a detuned saw stack, driven, opened to a bright 1-3 kHz and held on each note (its
+    brightness set by the note, drifting gently across the bar), over a dominant, gliding pure sine sub. Slow LFO
+    speeds just breathe the filter; fast ones (a 16th or quicker) chop the mid layer in tight, gated stutters."""
+    f = float(mtof(m))
+    env = _env(dur, a=0.004, d=0.12, s=1.0, r=0.06)
+    n = len(env)
+    fo = f if f > 50 else f * 2
+    fr = _glide_freq(fo, n, None if glide is None else glide + (12 if f <= 50 else 0))
+    x = np.zeros((2, n))
+    for k, c in enumerate((-14, -5, 5, 14)):
+        x[k % 2] += va.saw(fr * 2 ** (c / 1200), n, _RNG.random())
+    x += 0.35 * np.vstack([va.saw(fr * 2, n, 0.3), va.saw(fr * 2, n, 0.8)])     # an octave on top: more upper bite
+    x *= 0.35
+    # per-note brightness (the same note always sounds the same): 2.4-5 kHz
+    top = float(p.get('cut', 2400 + 2600 * (((int(m) * 5 + 3) % 7) / 6.0)))
+    t = np.arange(n) / SR
+    spb = float(p.get('spb', 0.43))
+    ph, fast = _heldmid_phase(mod, n, spb, p)
+    if fast:
+        gate = 0.5 + 0.5 * np.tanh(12 * np.sin(2 * np.pi * ph))       # chop: a hard gate on level and filter
+        cut = 400 * (top / 400) ** gate
+        lvl = 0.15 + 0.85 * gate
+    else:
+        lfo = 0.5 - 0.5 * np.cos(2 * np.pi * ph)                        # held: a pluck-open at the note-on, then a
+        cut = top * (1 - 0.35 * np.exp(-t / 0.05)) * (0.7 + 0.3 * lfo)   # gentle breathe (never a full 'wub')
+        lvl = np.ones(n)
+        # the references' bursts: a long note now and then chops its last half beat in 32nds (picked by the note,
+        # so a repeated phrase repeats its fill)
+        held = max(dur, 0.02) / spb
+        if p.get('end_chop', True) and held >= 3 and (int(m) * 7 + int(held)) % 3 == 0:
+            t0 = max(dur, 0.02) - 0.5 * spb
+            cg = 0.5 + 0.5 * np.tanh(12 * np.sin(2 * np.pi * (t - t0) / (spb / 8)))
+            w = np.clip((t - t0) / 0.004, 0, 1)
+            lvl = 1 - w * (1 - (0.15 + 0.85 * cg))
+            cut = cut * (1 - w) + w * 400 * (top / 400) ** cg
+    y = va.vcf(x, cut, res=p.get('res', 0.25), drive=1.4)
+    y = dist(y, 2.2 + 2.0 * float(p.get('grit', 0.8)))
+    # presence: lift the 1-4 kHz bite the way a polished mix does (the references keep nearly as much energy at
+    # 1-4 kHz as at 250 Hz-1 kHz)
+    y = y + float(p.get('bite', 1.1)) * signal.sosfilt(signal.butter(2, [1000 / (SR / 2), 4200 / (SR / 2)], 'band',
+                                                                       output='sos'), y, axis=-1)
+    y = _mid_hp(y, f, 95.0) * lvl * float(p.get('mid', 0.9))
+    # the sub: a pure sine on the fundamental that glides with the note, a touch of warmth, no DC
+    fs = f if f < 80 else f / 2
+    sfr = _glide_freq(fs, n, None if glide is None else glide - (12 if f >= 80 else 0))
+    s = np.sin(2 * np.pi * np.cumsum(sfr) / SR)
+    s = np.tanh(1.2 * s) / np.tanh(1.2) * float(p.get('sub', 0.95))
+    k = int(0.006 * SR)
+    if 0 < k < n:
+        s[:k] *= np.sin(np.linspace(0, np.pi / 2, k)) ** 2
+    return (y + np.vstack([s, s])) * env * 0.32
+
+
+NEW_234 = (('heldmid', heldmid, 'Bright held-note mid-bass (gliding sub, 16th chops)', 38),)
+NEW_290 = NEW_290 + NEW_234
