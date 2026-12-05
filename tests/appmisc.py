@@ -36,6 +36,7 @@ def main():
     test_mp3_without_ffmpeg()
     test_ui_sound_menus()
     test_remembered_prefs()
+    test_synth_designer()
     print('all good')
 
 
@@ -193,6 +194,40 @@ def test_journey():
     assert abs(cut - 3.0) < 0.1 and 3.3 < tail < 3.7, (cut, tail)
     print('ok  cinematic journey: acts, dynamics, tempo map, ending, window; lead-in / tail trim')
 
+
+def test_synth_designer():
+    """(2.35) Synth Designer: patches render (every starting point, every wobble code, nonsense values clamped), save
+    into the sound menus as instruments, survive a round trip through an exported file, and a deleted one falls back."""
+    import json
+    import tempfile
+    import numpy as np
+    from sgcore import patchsynth as ps, instruments as I
+    from sgcore import app
+    for name, (role, par) in ps.TEMPLATES.items():
+        y = ps.preview(par, 'bass' if role == 'bass' else 'lead', 140)
+        assert y.shape[0] == 2 and np.isfinite(y).all() and np.abs(y).max() > 0.05, name
+    for mod in (None, 0.25, 'lfo:1,0.5:2', 'cyc:0.5,0.25', 'fm:wah:0'):
+        assert np.isfinite(ps.render(dict(lfo_rate='song', lfo_cut=4), 33, 0.8, {'spb': 0.43}, 31, mod)).all()
+    c = ps.clean(dict(a_wave='nope', a_voices=99, f_cut=-5, chop='1/32', junk=1))
+    assert c['a_wave'] == 'saw' and c['a_voices'] == 7 and c['f_cut'] == 30 and c['chop'] == '1/32' and 'junk' not in c
+    old = ps.ROOT
+    ps.ROOT = tempfile.mkdtemp()
+    try:
+        sid = ps.save('Big Bass', 'bass', ps.TEMPLATES['Reese'][1])
+        assert sid == 'patch_big_bass' and sid in I.INSTRUMENTS and I.INSTRUMENT_INFO[sid] == 'My synth: Big Bass'
+        assert any(x['id'] == sid and x['group'] == 'My synths' for x in app.user_insts())
+        assert all(not x['id'].startswith('patch_') for x in app.other_insts('bass', []))
+        assert np.isfinite(I.INSTRUMENTS[sid](33, 0.5, {'spb': 0.43}, None, None)).all()
+        shared = json.dumps(ps.to_file('Big Bass', 'bass', ps.get('Big Bass')['params']))
+        ps.delete('Big Bass')
+        assert sid not in I.INSTRUMENTS
+        assert ps.import_text(shared) == sid and ps.get(sid)['params'] == ps.clean(ps.TEMPLATES['Reese'][1])
+        ps.delete('Big Bass')
+        assert np.isfinite(ps.fallback(sid)(40, 0.3, {}, None, None)).all()
+    finally:
+        ps.ROOT = old
+        ps.register()
+    print('ok  synth designer: patches render, save into the menus, export/import round trip, deleted ones fall back')
 
 if __name__ == '__main__':
     main()

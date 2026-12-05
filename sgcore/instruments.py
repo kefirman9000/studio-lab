@@ -8332,3 +8332,11 @@ for _name, _fn, _info, _roles, _gm in NEW_229:
     for _role in _roles:
         if _name not in ROLE_CHOICES[_role]:
             ROLE_CHOICES[_role].append(_name)
+
+
+# (2.35) your own synths from the Synth Designer (synth_patches/*.json) - registered here so render workers have them too
+try:
+    from . import patchsynth as _patchsynth
+    _patchsynth.register()
+except Exception as _e:                                  # noqa: BLE001 - a bad patch file must never stop the app
+    print('synth patches not loaded:', _e)

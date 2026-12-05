@@ -381,15 +381,17 @@ def other_insts(role, suited):
     from .instruments import INSTRUMENTS, DRUMS
     seen = set(suited)
     out = [dict(id=i, name=INSTRUMENT_INFO.get(i, i), group='Other built-in sounds (any part)')
-           for i in sorted(INSTRUMENTS, key=lambda x: INSTRUMENT_INFO.get(x, x).lower()) if i not in seen and i not in DRUMS]
+           for i in sorted(INSTRUMENTS, key=lambda x: INSTRUMENT_INFO.get(x, x).lower())
+           if i not in seen and i not in DRUMS and not i.startswith('patch_')]
     mine = {x['id'] for x in real_insts(role)}
     out += [dict(x, group='Other real instruments (any part)') for x in real_insts(None) if x['id'] not in mine]
     return out
 
 
 def user_insts():
-    from . import usersounds, vsthost
-    return ([dict(id='user:' + n, name='My sound: ' + n, group='My sounds') for n in usersounds.listing()['inst']] +
+    from . import usersounds, vsthost, patchsynth
+    return ([dict(id=d['id'], name='My synth: ' + d['name'], group='My synths') for d in patchsynth.listing()] +
+            [dict(id='user:' + n, name='My sound: ' + n, group='My sounds') for n in usersounds.listing()['inst']] +
             [dict(id='vst:' + v['id'], name='VST: ' + v['name'], group='My VST sounds') for v in vsthost.list_sounds()
              if v['ok'] and not v.get('auto')])
 
@@ -747,6 +749,13 @@ class Handler(BaseHTTPRequestHandler):
             if not j:
                 return self._json({'error': 'no such job'}, 404)
             return self._json({k: v for k, v in j.items() if k != 'items'})
+        if p == '/api/synth':                            # (2.35) Synth Designer
+            from . import patchsynth as ps
+            return self._json(dict(schema=[dict(id=a, label=b, group=c, kind=k, opts=list(x) if k == 'choice' else None,
+                                                lo=None if k == 'choice' else x, hi=y, default=d, unit=u)
+                                           for a, b, c, k, x, y, d, u in ps.SCHEMA],
+                                   templates=[dict(name=n, role=r, params=v) for n, (r, v) in ps.TEMPLATES.items()],
+                                   patches=ps.listing(), roles=list(ps.ROLES)))
         if p == '/api/library':
             return self._json(library())
         if p == '/api/plugins':
@@ -1255,6 +1264,36 @@ class Handler(BaseHTTPRequestHandler):
                 soundfont.download(log)
                 return {'ok': True}
             return self._json({'job': bg_job(job)})
+        if p.startswith('/api/synth/'):                  # (2.35) Synth Designer
+            from . import patchsynth as ps
+            what = p.rsplit('/', 1)[1]
+            try:
+                if what == 'preview':
+                    from .dsp import write_wav
+                    a = ps.preview(body.get('params') or {}, str(body.get('what', 'bass')), float(body.get('bpm') or 140))
+                    d = os.path.join(out_dir(), 'previews')
+                    os.makedirs(d, exist_ok=True)
+                    for f in os.listdir(d):                  # keep the folder small: the designer previews a lot
+                        if f.startswith('synth_') and time.time() - os.path.getmtime(os.path.join(d, f)) > 600:
+                            try:
+                                os.remove(os.path.join(d, f))
+                            except OSError:
+                                pass
+                    fn = os.path.join(d, f'synth_{uuid.uuid4().hex[:8]}.wav')
+                    write_wav(fn, a)
+                    return self._json({'url': '/files/' + os.path.relpath(fn, out_dir()).replace(os.sep, '/')})
+                if what == 'save':
+                    sid = ps.save(str(body.get('name', '')), str(body.get('role', 'bass')), body.get('params') or {})
+                    return self._json({'id': sid, 'patches': ps.listing()})
+                if what == 'delete':
+                    ps.delete(str(body.get('name', '')))
+                    return self._json({'patches': ps.listing()})
+                if what == 'import':
+                    sid = ps.import_text(str(body.get('text', '')))
+                    return self._json({'id': sid, 'patches': ps.listing()})
+            except (ValueError, OSError) as e:
+                return self._json({'error': str(e)})
+            return self._json({'error': 'unknown request'}, 404)
         if p == '/api/vst/preview':
             from . import vsthost
             sid = str(body.get('id', ''))

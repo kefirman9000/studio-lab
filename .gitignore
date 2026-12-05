@@ -6,6 +6,7 @@ settings.json
 .backup/
 .DS_Store
 user_sounds/
+synth_patches/
 ratings.json
 ab_picks.jsonl
 plugins/*

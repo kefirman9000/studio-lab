@@ -241,6 +241,15 @@ canvas.wave{width:100%;height:46px;display:block;margin:10px 0 6px;cursor:pointe
 .rtabs{display:flex;gap:4px;margin-bottom:12px}
 .hint{font-size:12px;color:var(--muted)}
 .modal .box.wide{width:min(860px,95vw)}
+.synbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.synbar label{display:flex;gap:5px;align-items:center;font-size:12px;white-space:nowrap}
+.synbar select,.synbar input{width:auto;margin:0}.synbar .btn{padding:6px 14px}
+.syngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:8px}
+.syngrid fieldset{border:1px solid var(--line);border-radius:10px;padding:6px 10px 8px;margin:0}
+.syngrid legend{font-size:12px;font-weight:600;padding:0 4px}
+.synrow{display:grid;grid-template-columns:96px 1fr 72px;gap:6px;align-items:center;font-size:12px;margin:3px 0}
+.synrow>span{color:var(--muted)}.synrow>i{font-style:normal;font-family:var(--mono);font-size:11px;text-align:right;color:var(--muted)}
+.synrow input[type=range]{width:100%}.synrow select{width:100%}
 .queue{margin-top:6px;font-size:12px}.queue .qi{display:flex;gap:6px;align-items:center;padding:2px 0}.queue .qi span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.queue .qi.on{color:var(--acc2)}
 #editor{position:fixed;inset:0;background:#000c;display:none;z-index:8;overflow:auto;padding:24px}
 #editor .ebox{max-width:1000px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
@@ -2764,12 +2773,97 @@ function browseModal(){
   draw(); $('#brQ').focus();
 }
 
+// ------------------------------------------------------------- (2.35) 🎨 Synth Designer: build your own synths
+// Controls are drawn from the engine's own settings table (/api/synth), previews are rendered by the same engine that
+// renders songs, and a saved patch shows up as "My synth: …" in every sound menu.
+const SYN={data:null, params:null, name:'', role:'bass', what:'bass', bpm:140, auto:true, timer:null, audio:null, dirty:false};
+function synLogPos(f,v){ return Math.round(1000*Math.log(v/f.lo)/Math.log(f.hi/f.lo)); }
+function synLogVal(f,x){ return f.lo*Math.pow(f.hi/f.lo, x/1000); }
+function synFmt(f,v){ if(f.kind==='choice') return v; if(f.kind==='int') return (v>0&&f.unit==='st'?'+':'')+v+(f.unit?' '+f.unit:'');
+  const span=f.hi-f.lo, dp=span>=20?0:(f.unit==='s'&&Math.abs(v)<0.1?3:2);
+  const t=f.unit==='Hz'?(v>=1000?(v/1000).toFixed(v>=10000?1:2)+' k':Math.round(v)+' '):((v>0&&(f.unit==='st'||f.id==='f_env')?'+':'')+v.toFixed(dp));
+  return f.unit==='Hz'?t+'Hz':t+(f.unit?' '+f.unit:''); }
+function synControl(f){ const v=SYN.params[f.id];
+  if(f.kind==='choice') return `<label class="synrow"><span>${esc(f.label)}</span><select data-syn="${f.id}" style="grid-column:2/4">${f.opts.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+  const pos=f.kind==='log'?synLogPos(f,v):v, lo=f.kind==='log'?0:f.lo, hi=f.kind==='log'?1000:f.hi, st=f.kind==='int'?1:f.kind==='log'?1:(f.hi-f.lo)/500;
+  return `<label class="synrow"><span>${esc(f.label)}</span><input type="range" data-syn="${f.id}" min="${lo}" max="${hi}" step="${st}" value="${pos}"><i data-val="${f.id}">${esc(synFmt(f,v))}</i></label>`; }
+async function synPreview(){ if(!SYN.params) return; const busy=$('#synBusy'); if(busy) busy.textContent='♪ rendering…';
+  const r=await api('/api/synth/preview',{params:SYN.params, what:SYN.what, bpm:SYN.bpm});
+  if($('#synBusy')) $('#synBusy').textContent='';
+  if(r.error){ $('#synStat').textContent=r.error; return; }
+  if(!SYN.audio) SYN.audio=new Audio(); SYN.audio.pause(); SYN.audio.src=r.url+'?t='+TOKEN; SYN.audio.play().catch(()=>{}); }
+function synChanged(){ SYN.dirty=true; $('#synSave').classList.add('acc'); if(SYN.auto){ clearTimeout(SYN.timer); SYN.timer=setTimeout(synPreview,350); } }
+function synLoad(name, role, params){ SYN.params=JSON.parse(JSON.stringify(params)); SYN.name=name; SYN.role=role||'bass'; SYN.dirty=false;
+  SYN.what=SYN.role==='bass'?'bass':(SYN.role==='lead'||SYN.role==='arp'||SYN.role==='pluck')?'lead':(SYN.role==='pad'||SYN.role==='chords')?'chords':'note'; synDraw(); }
+async function synthModal(){
+  SYN.data=await api('/api/synth'); const D=SYN.data;
+  if(!SYN.params) synLoad('My bass','bass',D.templates.find(t=>t.name==='Held mid-bass').params);
+  synDraw(); }
+function synDraw(){ const D=SYN.data; const groups=[]; D.schema.forEach(f=>{ let g=groups.find(x=>x.name===f.group); if(!g){ g={name:f.group,f:[]}; groups.push(g); } g.f.push(f); });
+  const mine=D.patches.find(p=>p.name===SYN.name);
+  $('#modalBox').className='box wide';
+  $('#modalBox').innerHTML=`<h3>🎨 Synth Designer</h3>
+  <div class="hint">Build your own synth sound. What you hear here is exactly what plays in your songs. Saved synths appear as <b>My synth: …</b> in every sound menu.</div>
+  <div class="synbar">
+    <label>Start from <select id="synFrom"><option value="">— pick —</option><optgroup label="Starting points">${D.templates.map((t,i)=>`<option value="t${i}">${esc(t.name)}</option>`).join('')}</optgroup>
+      ${D.patches.length?`<optgroup label="My synths">${D.patches.map((p,i)=>`<option value="p${i}" ${p.name===SYN.name?'selected':''}>${esc(p.name)}</option>`).join('')}</optgroup>`:''}</select></label>
+    <label>Name <input id="synName" value="${esc(SYN.name)}" maxlength="40" style="width:140px"></label>
+    <label>Part <select id="synRole">${D.roles.map(r=>`<option ${r===SYN.role?'selected':''}>${r}</option>`).join('')}</select></label>
+    <button class="mini ${SYN.dirty?'acc':''}" id="synSave">💾 Save</button>
+    <button class="mini" id="synUse" title="Save it, then use it for this part in the next song you generate">✅ Use in my song</button>
+    ${mine?'<button class="mini" id="synDel">🗑 Delete</button>':''}
+    <button class="mini" id="synExp" title="Save the patch as a .json file with every setting, to back it up or send it to someone">⬇ Export</button>
+    <button class="mini" id="synImp" title="Load a patch file someone sent you">⬆ Import</button><input type="file" id="synFile" accept=".json,application/json" hidden>
+  </div>
+  <div class="synbar">
+    <button class="btn p" id="synPlay">▶ Play</button>
+    <select id="synWhat">${[['bass','Bass line'],['lead','Lead line'],['chords','Chords'],['note','One long note']].map(([v,n])=>`<option value="${v}" ${v===SYN.what?'selected':''}>${n}</option>`).join('')}</select>
+    <label>at <input id="synBpm" type="number" min="60" max="200" value="${SYN.bpm}" style="width:60px"> BPM</label>
+    <label><input type="checkbox" id="synAuto" ${SYN.auto?'checked':''}> Play while I tweak</label>
+    <span class="hint" id="synBusy"></span><span class="hint" id="synStat"></span>
+  </div>
+  <div class="hint">LFO rate <b>song</b> follows the wobble each genre writes for its notes. A fixed rate locks to the beat.</div>
+  <div class="syngrid">${groups.map(g=>`<fieldset><legend>${esc(g.name)}</legend>${g.f.map(synControl).join('')}</fieldset>`).join('')}</div>
+  <div style="text-align:right;margin-top:12px"><button class="btn" onclick="closeModal()">Close</button></div>`;
+  $('#modal').classList.add('on'); hubTabs('synth');
+  const F={}; D.schema.forEach(f=>F[f.id]=f);
+  $$('#modalBox [data-syn]').forEach(el=>el.oninput=()=>{ const f=F[el.dataset.syn];
+    const v=f.kind==='choice'?el.value:f.kind==='log'?synLogVal(f,+el.value):f.kind==='int'?parseInt(el.value):+el.value;
+    SYN.params[f.id]=v; const o=$(`#modalBox [data-val="${f.id}"]`); if(o) o.textContent=synFmt(f,v); synChanged(); });
+  $('#synFrom').onchange=e=>{ const v=e.target.value; if(!v) return; if(SYN.dirty&&!confirm('Discard your unsaved changes?')){ synDraw(); return; }
+    if(v[0]==='t'){ const t=D.templates[+v.slice(1)]; synLoad(t.name==='Init'?'My synth':'My '+t.name.toLowerCase(), t.role, t.params); }
+    else { const p=D.patches[+v.slice(1)]; synLoad(p.name, p.role, p.params); } synPreview(); };
+  $('#synName').oninput=e=>{ SYN.name=e.target.value; synChanged(); };
+  $('#synRole').onchange=e=>{ SYN.role=e.target.value; synChanged(); };
+  $('#synWhat').onchange=e=>{ SYN.what=e.target.value; synPreview(); };
+  $('#synBpm').onchange=e=>{ SYN.bpm=Math.max(60,Math.min(200,+e.target.value||140)); synPreview(); };
+  $('#synAuto').onchange=e=>{ SYN.auto=e.target.checked; };
+  $('#synPlay').onclick=synPreview;
+  const save=async()=>{ const r=await api('/api/synth/save',{name:SYN.name, role:SYN.role, params:SYN.params});
+    if(r.error){ $('#synStat').textContent=r.error; return null; } D.patches=r.patches; SYN.dirty=false;
+    META=await api('/api/meta'); renderSelected(); return r.id; };
+  $('#synSave').onclick=async()=>{ const id=await save(); if(id){ synDraw(); $('#synStat').textContent='Saved - “My synth: '+SYN.name+'” is in your sound menus.'; } };
+  $('#synUse').onclick=async()=>{ const id=await save(); if(!id) return; state.instruments=state.instruments||{}; state.instruments[SYN.role]=id;
+    if(state.locked) delete state.locked[SYN.role]; renderSelected(); synDraw();
+    $('#synStat').textContent=`“${SYN.name}” is now the ${SYN.role} - press Generate to hear it in a song.`; };
+  if($('#synDel')) $('#synDel').onclick=async()=>{ if(!confirm('Delete “'+SYN.name+'”? Songs that used it will play a plain default synth instead.')) return;
+    const r=await api('/api/synth/delete',{name:SYN.name}); D.patches=r.patches; META=await api('/api/meta'); renderSelected(); SYN.dirty=true; synDraw(); };
+  $('#synExp').onclick=()=>{ const data={format:'studio-lab-synth-patch', version:1, name:SYN.name, role:SYN.role, params:SYN.params};
+    const fn=(SYN.name||'synth').replace(/[^A-Za-z0-9 _-]+/g,'').trim().replace(/\s+/g,'-')+'_synth.json';
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'})); a.download=fn;
+    document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove()},1000);
+    $('#synStat').textContent='Exported '+fn+' - Import loads it on any copy of Studio Lab.'; };
+  $('#synImp').onclick=()=>$('#synFile').click();
+  $('#synFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; const r=await api('/api/synth/import',{text:await f.text()});
+    if(r.error){ $('#synStat').textContent='Not a synth patch: '+r.error; return; } D.patches=r.patches; META=await api('/api/meta'); renderSelected();
+    const p=D.patches.find(x=>x.id===r.id); if(p) synLoad(p.name,p.role,p.params); $('#synStat').textContent='Imported “'+(p?p.name:'patch')+'”.'; synPreview(); };
+}
 // ------------------------------------------------------------- Sounds & instruments hub: every sound source in one window
 // Each tab is one of the windows above; the tab bar sits on top of whichever is open, so links between them stay in the hub.
 const HUB=[['overview','✅ Setup'],['browse','🔎 Browse'],['real','🎻 Recorded'],['rigs','🎚 Free synths'],
-  ['vst','🎹 My plugins'],['orch','🎻 Orchestra'],['samples','🎛 My samples'],['plugins','🔌 DAWs']];
+  ['synth','🎨 Synth Designer'],['vst','🎹 My plugins'],['orch','🎻 Orchestra'],['samples','🎛 My samples'],['plugins','🔌 DAWs']];
 function hubOpenTab(id){ try{ localStorage.setItem('sl_hub', id) }catch(e){}
-  return ({overview:hubOverview, browse:()=>{ browseModal(); hubTabs('browse'); }, real:()=>libModal(), vst:()=>vstModal(), rigs:()=>rigModal(), samples:()=>soundsModal(), plugins:()=>plugModal(),
+  return ({overview:hubOverview, browse:()=>{ browseModal(); hubTabs('browse'); }, real:()=>libModal(), synth:()=>synthModal(), vst:()=>vstModal(), rigs:()=>rigModal(), samples:()=>soundsModal(), plugins:()=>plugModal(),
     orch:async()=>{ const V=await api('/api/vst',{}); if(!V.available){ vstModal(); return } orchModal(V); }})[id](); }
 // The hub always opens: it shows straight away (loading), and if the tab it reopens can't load - a plugin scan that
 // hangs, a library check that fails - it falls back to the overview instead of silently never appearing.
@@ -2785,7 +2879,7 @@ function hubTabs(active){ const box=$('#modalBox'); if(!box||box.querySelector('
   bar.innerHTML=HUB.map(([id,n])=>`<button type="button" data-hub="${id}" class="${id===active?'on':''}">${n}</button>`).join('');
   box.insertBefore(bar, box.firstChild); bar.querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>hubOpenTab(b.dataset.hub)); }
 // every sound window gets the tab bar (wrapping keeps their own internal re-renders inside the hub)
-[['libModal','real'],['vstModal','vst'],['rigModal','rigs'],['soundsModal','samples'],['plugModal','plugins'],['orchModal','orch']].forEach(([fn,tab])=>{
+[['libModal','real'],['synthModal','synth'],['vstModal','vst'],['rigModal','rigs'],['soundsModal','samples'],['plugModal','plugins'],['orchModal','orch']].forEach(([fn,tab])=>{
   const orig=window[fn]; window[fn]=function(...a){ const r=orig.apply(this,a);
     const done=()=>{ hubTabs(tab); try{ localStorage.setItem('sl_hub', tab) }catch(e){} };
     if(r&&r.then) return r.then(v=>{ done(); return v; }); done(); return r; }; });

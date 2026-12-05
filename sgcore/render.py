@@ -757,6 +757,9 @@ class Renderer:
             if fn is None and user:
                 from .usersounds import sampler
                 fn = sampler(tcfg['inst'][5:])
+            if fn is None and tcfg['inst'].startswith('patch_'):   # (2.35) a synth patch deleted since: default patch
+                from .patchsynth import fallback
+                fn = fallback(tcfg['inst'])
             if vl is not None:
                 _va.NOTE = {'vel': vl}
                 try:

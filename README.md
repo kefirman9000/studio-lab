@@ -106,9 +106,23 @@ rebuilt from its settings.
 
 ## Sounds & instruments
 
-Everything that makes sound lives in one window: click **🎚 Sounds & instruments** (top right). It opens on an overview of what you have, with a tab for each: **🎻 Real instruments**, **🎻 Orchestra plugin**, **🎹 VST instruments**, **🎚 Genre VSTs**, **🎛 My samples** and **🔌 Plugins & DAWs**.
+Everything that makes sound lives in one window: click **🎚 Sounds & instruments** (top right). It opens on an overview of what you have, with a tab for each: **🎻 Real instruments**, **🎻 Orchestra plugin**, **🎨 Synth Designer**, **🎹 VST instruments**, **🎚 Genre VSTs**, **🎛 My samples** and **🔌 Plugins & DAWs**.
 
 **Sounds stay put.** Each new song keeps the sounds you just heard, so changing one part's sound doesn't swap the others; a new genre starts fresh but keeps the sounds you picked yourself. Prefer every song to choose all its own sounds? Set **Sounds between songs → Genre picks** at the top of Parts.
+
+### Synth Designer
+
+Build your own synth sounds in **🎚 Sounds & instruments → 🎨 Synth Designer**. Start from a starting point (held mid-bass, classic wobble, reese, acid line, supersaw lead, pluck, warm pad, sub only) or from scratch, and shape it with sliders:
+
+- **Sound sources:** two oscillators (saw, square, pulse, triangle or sine, each with up to 7 detuned unison voices), a sub and noise.
+- **Pitch:** glide and a pitch drop at the start of each note.
+- **Filter:** low-pass, high-pass or band-pass, with its own envelope and key tracking.
+- **Movement:** an amp envelope, a beat-synced LFO to the cutoff, pitch or level (set it to **song** to follow the wobble each genre writes) and a rhythmic chop.
+- **Tone:** distortion, a presence lift, a low cut for the upper layer and stereo width.
+
+Press **▶ Play** to hear a bass line, lead line, chords or one long note at any tempo. With **Play while I tweak** on, every change plays again. The sound comes from the same engine that renders your songs, so what you hear is exactly what you get.
+
+**💾 Save** adds it to every sound menu as **My synth: …**, and **✅ Use in my song** makes it the part's sound for the next song. **⬇ Export** saves a small .json file that lists every setting, to back it up or send to someone, and **⬆ Import** loads one. Saved synths are kept when you update.
 
 ### Real instruments
 

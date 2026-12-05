@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.35.0
+Build your own synths: the new Synth Designer.
+
+- **🎨 Synth Designer** (a new tab in **🎚 Sounds & instruments**):
+  - **What you can change:** two oscillators (unison, detune, pulse width), sub, noise, glide, pitch drop, a filter (24 or 12 dB low-pass, high-pass, band-pass) with key tracking and its own envelope, an amp envelope, a beat-synced LFO to cutoff, pitch and level (or following each genre's own wobble), a rhythmic chop, distortion, presence, low cut, width and level.
+  - **Hear it as you go:** play a bass line, lead line, chords or one note at any tempo. Every change plays again while you tweak, rendered by the same engine as your songs.
+  - **Starting points:** held mid-bass, classic wobble, reese, acid line, supersaw lead, pluck, warm pad, sub only.
+  - **Saving:** a saved synth appears as **My synth: …** in every sound menu, and **Use in my song** makes it the part's sound straight away. Saved synths live in `synth_patches/` and are kept when you update.
+  - **Sharing:** **Export / Import** a small .json patch file that lists every setting by name.
+  - **Deleted synths:** a song that used a synth you've since deleted plays a plain default synth instead of failing.
+
 ## 2.34.0
 A new bass: a bright mid-bass that holds its notes over a big gliding sub.
 
