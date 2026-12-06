@@ -754,7 +754,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(dict(schema=[dict(id=a, label=b, group=c, kind=k, opts=list(x) if k == 'choice' else None,
                                                 lo=None if k == 'choice' else x, hi=y, default=d, unit=u)
                                            for a, b, c, k, x, y, d, u in ps.SCHEMA],
-                                   templates=[dict(name=n, role=r, params=v) for n, (r, v) in ps.TEMPLATES.items()],
+                                   templates=[dict(name=n, role=r, cat=ps.CATEGORY[n], params=v) for n, (r, v) in ps.TEMPLATES.items()],
+                                   categories=list(ps.CATEGORIES),
                                    patches=ps.listing(), roles=list(ps.ROLES)))
         if p == '/api/library':
             return self._json(library())

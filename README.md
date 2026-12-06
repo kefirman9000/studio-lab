@@ -114,6 +114,10 @@ Everything that makes sound lives in one window: click **🎚 Sounds & instrumen
 
 Build your own synth sounds with **🎨 Synth Designer** (top bar, or 🎚 Sounds & instruments → 🎨 Synth Designer). It opens as its own full-screen page, laid out like a soft synth: a panel for each section, each with knobs and a live picture.
 
+**Sound browser (left):** **＋ New synth** starts fresh from a plain saw. Below it are your saved synths and 44 starting points in categories (bass, wobble & growl, lead, pad, pluck & keys, arp, FX), with search. **▶** next to any sound plays a quick sample without loading it, and clicking its name loads it to edit.
+
+**Play it live:** the keyboard at the bottom (always in view) is a live instrument. Notes start the moment you press, last as long as you hold, play chords, and glide when you sweep the mouse across the keys. With glide turned up, a held note slides to the next one. Your computer keys play too: Z–M for one octave and Q–U for the next. Turn a knob while holding a note and you hear it change.
+
 - **OSC A / OSC B:** two oscillators (saw, square, pulse, triangle or sine, up to 7 detuned unison voices each), with their waveforms drawn as you change them.
 - **SUB · NOISE and PITCH:** a sub and noise, glide, and a pitch drop at the start of each note.
 - **FILTER:** low-pass, high-pass or band-pass with key tracking and drive, with its response curve drawn live. FILTER ENV and AMP ENV draw their envelope shapes.
@@ -123,9 +127,9 @@ Build your own synth sounds with **🎨 Synth Designer** (top bar, or 🎚 Sound
 **Turning knobs:** drag up or down (hold Shift for fine moves), scroll or use the arrow keys. Double-click resets a knob.
 
 **Playing it:**
-- **Presets:** step through the starting points (held mid-bass, classic wobble, reese, acid line, supersaw lead, pluck, warm pad, sub only) and your own synths with ◀ ▶.
-- **Hearing it:** **▶ Play** plays a bass line, lead line, chords or one long note at any tempo, and with **Play while I tweak** on, every change plays again. The keys play single notes: click them or type Z S X D C V G B H N J M. The scope shows the waveform as it plays.
-- **What you hear is what you get:** the sound comes from the same engine that renders your songs.
+- **Presets:** ◀ ▶ in the top bar step through every sound in the browser.
+- **Hearing it in context:** **▶ Play** plays a bass line, lead line, chords or one long note at any tempo, rendered by the song engine itself, and with **Play while I tweak** on, every change plays again. The scope shows the waveform of whatever is playing.
+- **What you hear is what you get:** the keys use a live copy of the song engine (same oscillators, filter, envelopes and distortion), and ▶ Play and your songs use the song engine itself.
 
 **💾 Save** adds it to every sound menu as **My synth: …**, and **✅ Use in my song** makes it the part's sound for the next song. **⬇ Export** saves a small .json file that lists every setting, to back it up or send to someone, and **⬆ Import** loads one. Saved synths are kept when you update.
 

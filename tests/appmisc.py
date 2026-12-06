@@ -227,7 +227,14 @@ def test_synth_designer():
     finally:
         ps.ROOT = old
         ps.register()
-    print('ok  synth designer: patches render, save into the menus, export/import round trip, deleted ones fall back')
+    # (2.37) the live keyboard engine (an AudioWorklet in ui.html) must know every setting the song engine has
+    ui = open(os.path.join(os.path.dirname(__file__), '..', 'sgcore', 'ui.html'), encoding='utf-8').read()
+    worklet = ui[ui.index('const SL_WORKLET'):ui.index("registerProcessor('sl-synth'")]
+    for k in ps.FIELDS:
+        stem = k[2:] if k[:2] in ('a_', 'b_') else k
+        assert ('P.' + k) in worklet or ("'_" + stem + "'") in worklet or ('_' + stem) in worklet, 'live engine ignores ' + k
+    assert set(ps.CATEGORY.values()) <= set(ps.CATEGORIES) and 'New synth' in ps.TEMPLATES
+    print('ok  synth designer: patches render, save into the menus, export/import round trip, deleted ones fall back; live engine knows every setting')
 
 if __name__ == '__main__':
     main()

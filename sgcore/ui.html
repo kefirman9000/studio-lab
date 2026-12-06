@@ -242,12 +242,24 @@ canvas.wave{width:100%;height:46px;display:block;margin:10px 0 6px;cursor:pointe
 .hint{font-size:12px;color:var(--muted)}
 .modal .box.wide{width:min(860px,95vw)}
 #synthPage{position:fixed;inset:0;background:var(--bg);display:none;z-index:8;overflow:auto}
-#synthPage .synwrap{max-width:1320px;margin:0 auto;padding:14px 18px 22px}
+#synthPage .synwrap{max-width:1560px;margin:0 auto;padding:14px 18px 22px}
 .syntop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
 .synlogo{font-size:15px;margin-right:6px}.synbrowse{display:flex;gap:4px;align-items:center}
 .synbrowse select{min-width:200px;width:auto;margin:0;font-weight:600}
 .synf{display:flex;gap:5px;align-items:center;font-size:12px;color:var(--muted);white-space:nowrap}
 .synf input,.synf select{width:auto;margin:0}.synf #synName{width:150px}
+.synbody{display:grid;grid-template-columns:240px 1fr;gap:12px;align-items:start}.synmain{min-width:0}
+.synside{position:sticky;top:10px;max-height:calc(100vh - 110px);overflow:auto;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:10px}
+.synside #synNew{width:100%;margin-bottom:8px}.synside #synQ{width:100%;margin:0 0 8px}
+.synside details{margin-bottom:4px}.synside summary{cursor:pointer;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:5px 2px}
+.synside summary i{font-style:normal;opacity:.6;font-weight:400;letter-spacing:0;margin-left:4px}
+.synitem{display:flex;align-items:center;gap:6px;padding:3px 6px 3px 3px;border-radius:7px;cursor:pointer;font-size:12.5px}
+.synitem:hover{background:var(--chip)}.synitem.cur{background:var(--chipon);font-weight:600}
+.synitem span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.synitem em{font-style:normal;font-size:10px;color:var(--muted)}
+.synitem .aud{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:9px;cursor:pointer;padding:0;line-height:1}
+.synitem .aud:hover,.synitem .aud.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.synempty{font-size:11.5px;color:var(--muted);padding:2px 6px 6px}
+.syncur{min-width:220px;max-width:340px;padding:5px 10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .synrack{display:grid;grid-template-columns:repeat(15,1fr);gap:10px}
 .synmod{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;min-width:0;position:relative}
 .synmod h4{margin:0 0 6px;font-size:10.5px;letter-spacing:.14em;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px}
@@ -268,7 +280,7 @@ canvas.wave{width:100%;height:46px;display:block;margin:10px 0 6px;cursor:pointe
 .sknob .kl{font-size:10.5px;color:var(--muted);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sknob .kn{font-size:10.5px;font-family:var(--mono);color:var(--text);white-space:nowrap}
 .synhelp{font-size:11.5px;color:var(--muted);margin-top:4px}
-.synplay{display:grid;grid-template-columns:4fr 3fr 5fr;gap:10px;margin-top:10px}
+.synplay{display:grid;grid-template-columns:4fr 3fr 5fr;gap:10px;margin-top:10px;position:sticky;bottom:0;z-index:2;padding:8px 0 10px;background:linear-gradient(180deg,transparent,var(--bg) 14px)}
 .synrow2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}.synrow2 select{width:auto;margin:0}
 #synScope{display:block;width:100%;height:92px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
 .synkb h4 .mini{padding:1px 7px;font-size:11px}.synkb h4 .hint{font-weight:400;letter-spacing:0;margin-left:6px}
@@ -278,6 +290,8 @@ canvas.wave{width:100%;height:46px;display:block;margin:10px 0 6px;cursor:pointe
 .synkeys .b{width:0;position:relative;z-index:1}
 .synkeys .b::after{content:"";position:absolute;left:-7px;top:0;width:14px;height:58px;background:linear-gradient(180deg,#2a2e3a,#0d0f14);border-radius:0 0 4px 4px;border:1px solid #000}
 .synkeys .w.on{background:var(--acc)}.synkeys .b.on::after{background:var(--acc)}
+@media (max-width:1250px){.synbody{grid-template-columns:200px 1fr}.synrack{grid-template-columns:repeat(6,1fr)}.synrack .synmod{grid-column:span 3!important}.synplay{grid-template-columns:1fr 1fr}.synkb{grid-column:1/-1}}
+@media (max-width:820px){.synbody{grid-template-columns:1fr}.synside{position:static;max-height:300px}}
 @media (max-width:1000px){.synrack{grid-template-columns:repeat(6,1fr)}.synrack .synmod{grid-column:span 3!important}.synplay{grid-template-columns:1fr}}
 .queue{margin-top:6px;font-size:12px}.queue .qi{display:flex;gap:6px;align-items:center;padding:2px 0}.queue .qi span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.queue .qi.on{color:var(--acc2)}
 #editor{position:fixed;inset:0;background:#000c;display:none;z-index:8;overflow:auto;padding:24px}
@@ -2808,7 +2822,150 @@ function browseModal(){
 // Laid out like a hardware / plugin synth: a module per section with knobs, a live picture of each oscillator, the
 // filter curve, the envelopes and the LFO, a preset browser, a playable keyboard and a scope. The controls come from
 // the engine's settings table (/api/synth) and every preview is rendered by the same engine that renders songs.
-const SYN={data:null, params:null, name:'', role:'bass', what:'bass', bpm:140, auto:true, timer:null, audio:null,
+// (2.37) The Synth Designer's live engine: a real-time port of sgcore/patchsynth.render (same oscillators, polyBLEP,
+// envelopes, transistor-ladder filter, distortion, chop, sub, width and gain staging), so the keys play the patch
+// instantly, sustain while held, glide when you sweep and follow every knob you turn mid-note.
+const SL_WORKLET = String.raw`
+const TAU = Math.PI * 2;
+function blep(t, dt){ if(t < dt){ const x = t/dt; return x + x - x*x - 1; } if(t > 1 - dt){ const x = (t-1)/dt; return x*x + x + x + 1; } return 0; }
+function wave(kind, ph, dt, pw){
+  if(kind === 'saw') return 2*ph - 1 - blep(ph, dt);
+  if(kind === 'square' || kind === 'pulse'){ const w = kind === 'square' ? 0.5 : pw; let s = ph < w ? 1 : -1; s += blep(ph, dt); s -= blep((ph + 1 - w) % 1, dt); return s; }
+  if(kind === 'triangle') return 1 - 4*Math.abs(ph - 0.5);
+  return Math.sin(TAU*ph);
+}
+function env(t, a, d, s){ // patchsynth/va.adsr while the key is down: curved attack, exponential decay to sustain
+  if(t < a){ return (1 - Math.exp(-4*t/a)) / (1 - Math.exp(-4)); }
+  return s + (1 - s)*Math.exp(-(t - a)*5/d);
+}
+function lfoVal(shape, ph, v){
+  if(shape === 'triangle') return 1 - Math.abs(2*ph - 1);
+  if(shape === 'saw_down') return 1 - ph;
+  if(shape === 'saw_up') return ph;
+  if(shape === 'square') return 0.5 + 0.5*Math.tanh(14*Math.sin(TAU*ph));
+  if(shape === 'random') return v.rnd;
+  return 0.5 - 0.5*Math.cos(TAU*ph);
+}
+function beats(r){ const q = String(r).split('/'); return q.length > 1 ? (+q[0])/(+q[1]) : +q[0]; }
+class Biquad { constructor(){ this.b0=1; this.b1=0; this.b2=0; this.a1=0; this.a2=0; this.z=[[0,0],[0,0]]; }
+  set(kind, f, q, sr){ const w = TAU*Math.min(Math.max(f, 20), sr*0.45)/sr, al = Math.sin(w)/(2*q), cw = Math.cos(w), a0 = 1 + al; let b;
+    if(kind === 'hp') b = [(1+cw)/2, -(1+cw), (1+cw)/2]; else if(kind === 'bp') b = [al*q, 0, -al*q]; else if(kind === 'bpn') b = [al, 0, -al]; else b = [(1-cw)/2, 1-cw, (1-cw)/2];
+    this.b0=b[0]/a0; this.b1=b[1]/a0; this.b2=b[2]/a0; this.a1=-2*cw/a0; this.a2=(1-al)/a0; }
+  run(c, x){ const z = this.z[c], y = this.b0*x + z[0]; z[0] = this.b1*x - this.a1*y + z[1]; z[1] = this.b2*x - this.a2*y; return y; } }
+class Voice {
+  constructor(m, P, sr, held){ this.m = m; this.t = 0; this.rel = -1; this.relLvl = 0; this.fRelLvl = 0; this.done = false; this.from = null;
+    this.phA = Array.from({length: 7}, () => Math.random()); this.phB = Array.from({length: 7}, () => Math.random()); this.phS = 0;
+    this.lad = [[0,0,0,0],[0,0,0,0]]; this.svf = new Biquad(); this.pres = new Biquad(); this.lc = new Biquad(); this.cnt = 0;
+    this.lph = 0; this.rnd = Math.random(); this.amp = 0; this.fenv = 0; this.held = held; }
+  retarget(m){ this.from = this.cur(); this.m = m; this.gt = 0; }
+  cur(){ return this.m + (this.from === null ? 0 : (this.from - this.m)*this.gexp); }
+}
+class SLSynth extends AudioWorkletProcessor {
+  constructor(){ super(); this.P = null; this.bpm = 140; this.voices = [];
+    this.port.onmessage = e => { const d = e.data;
+      if(d.type === 'patch'){ this.P = d.p; this.bpm = d.bpm || 140; for(const v of this.voices) if(!v.own) v.P = d.p; }
+      else if(d.type === 'on') this.on(d.m, d.p);
+      else if(d.type === 'off') this.off(d.m);
+      else if(d.type === 'alloff') this.voices.forEach(v => { if(v.rel < 0){ v.rel = 0; v.relLvl = v.amp; v.fRelLvl = v.fenv; } }); }; }
+  on(m, own){ const P = own || this.P; if(!P) return;                     // own: a sidebar sample of another patch
+    const legato = !own && P.glide > 0 && this.voices.find(v => v.rel < 0 && !v.own);
+    if(legato){ legato.retarget(m); legato.gexp = 1; return; }              // glide: slide the held note, no retrigger
+    if(this.voices.length >= 12) this.voices.shift();
+    const v = new Voice(m, P, sampleRate); v.P = P; v.own = !!own; v.gexp = 0; v.gt = 0; this.voices.push(v); }
+  off(m){ const P = this.P; for(const v of this.voices) if(v.m === m && v.rel < 0){ v.rel = 0; v.relLvl = v.amp; v.fRelLvl = v.fenv; } }
+  process(_, outputs){ const out = outputs[0], L = out[0], R = out[1] || out[0], n = L.length, sr = sampleRate;
+    L.fill(0); if(R !== L) R.fill(0);
+    for(const v of this.voices){ const P = v.P;
+    const spb = 60/this.bpm, lfoBeats = P.lfo_rate === 'song' ? 1 : beats(P.lfo_rate), chopB = P.chop === 'off' ? 0 : beats(P.chop);
+    const k = 4*Math.pow(Math.min(Math.max(P.f_res, 0), 1.05), 1.15)*0.97, dr = Math.max(0.3, P.f_drive);
+    const comp = (1 + k)/(1 + 0.35*P.f_res)/Math.tanh(dr)*0.98, qS = 0.5 + 9*Math.pow(P.f_res, 1.5), tdr = Math.tanh(P.f_drive);
+    const dd = 1 + 7*P.dist, tdd = Math.tanh(dd), gain = P.level*0.35;
+    {
+      v.pres.set('bpn', 2049, 0.64, sr); v.lc.set('hp', P.low_cut, 0.7071, sr);
+      const base = 440*Math.pow(2, (v.m - 69)/12);
+      for(let i = 0; i < n; i++){
+        const t = v.t;
+        // envelopes (release from wherever the key was let go)
+        let a, fe;
+        if(v.rel < 0){ a = env(t/sr, P.ae_a, P.ae_d, P.ae_s); fe = env(t/sr, P.fe_a, P.fe_d, P.fe_s); v.amp = a; v.fenv = fe; }
+        else { const rt = v.rel/sr; a = v.relLvl*Math.exp(-rt*5/P.ae_r); fe = v.fRelLvl*Math.exp(-rt*5/P.fe_r); v.rel++; if(a < 1e-4 && rt > 0.005){ v.done = true; break; } }
+        // pitch: glide, pitch drop, LFO
+        if(v.from !== null){ v.gexp = Math.exp(-v.gt/sr/Math.max(P.glide/3, 1e-3)); v.gt++; }
+        let semis = v.from === null ? 0 : (v.from - v.m)*v.gexp;
+        if(P.pitch_env) semis += P.pitch_env*Math.exp(-t/sr/P.pitch_env_time);
+        const lph = (t/sr/(lfoBeats*spb)) % 1; if(lph < v.lph) v.rnd = Math.random(); v.lph = lph;
+        let lfo = lfoVal(P.lfo_wave, lph, v); if(P.lfo_fade > 0) lfo *= Math.min(1, t/sr/P.lfo_fade);
+        if(P.lfo_pitch) semis += P.lfo_pitch*(2*lfo - 1);
+        const fr = base*Math.pow(2, semis/12);
+        // oscillators
+        let xl = 0, xr = 0;
+        for(const o of ['a', 'b']){ const lvl = P[o + '_level']; if(lvl <= 0) continue;
+          const nv = P[o + '_voices'], ph = o === 'a' ? v.phA : v.phB, f0 = fr*Math.pow(2, P[o + '_oct'] + (P[o + '_semi'] + P[o + '_fine']/100)/12);
+          for(let j = 0; j < nv; j++){ const c = nv === 1 ? 0 : (-1 + 2*j/(nv - 1))*P[o + '_detune'], f = f0*Math.pow(2, c/1200), dt = Math.min(f/sr, 0.49);
+            const w = wave(P[o + '_wave'], ph[j], dt, P[o + '_pw']); ph[j] = (ph[j] + dt) % 1;
+            if(nv === 1){ xl += w*lvl; xr += w*lvl; } else if(j % 2 === 0) xl += w*lvl*2/nv; else xr += w*lvl*2/nv; } }
+        if(P.noise_level > 0){ const g = 0.35*P.noise_level; xl += g*(Math.random()*2 - 1)*1.7; xr += g*(Math.random()*2 - 1)*1.7; }
+        // filter: knob, key tracking, its envelope and the LFO
+        let cut = P.f_cut*Math.pow(base/261.63, P.f_key)*Math.pow(2, P.f_env*fe + P.lfo_cut*(lfo - 1));
+        cut = Math.min(Math.max(cut, 25), sr*0.45);
+        if(P.f_type === 'lp24'){ const g = Math.tan(Math.PI*cut/sr), G = g/(1 + g), inv = 1/(1 + g), G4 = G*G*G*G;
+          for(let c = 0; c < 2; c++){ const s = v.lad[c], x = c ? xr : xl;
+            const S = G*G*G*s[0]*inv + G*G*s[1]*inv + G*s[2]*inv + s[3]*inv, u = (Math.tanh(x*dr) - k*Math.tanh(S))/(1 + k*G4);
+            let w = (u - s[0])*G, y1 = w + s[0]; s[0] = y1 + w; w = (y1 - s[1])*G; const y2 = w + s[1]; s[1] = y2 + w;
+            w = (y2 - s[2])*G; const y3 = w + s[2]; s[2] = y3 + w; w = (y3 - s[3])*G; const y4 = w + s[3]; s[3] = y4 + w;
+            if(c) xr = y4*comp; else xl = y4*comp; } }
+        else if(P.f_type !== 'off'){ if((v.cnt & 31) === 0) v.svf.set(P.f_type === 'hp12' ? 'hp' : P.f_type === 'bp12' ? 'bp' : 'lp', cut, qS, sr);
+          xl = v.svf.run(0, Math.tanh(xl*P.f_drive)/tdr); xr = v.svf.run(1, Math.tanh(xr*P.f_drive)/tdr); }
+        if(P.dist > 0){ const sh = x => P.dist_type === 'fold' ? Math.sin(x*dd*1.3) : P.dist_type === 'hard' ? (y => 1.5*y - 0.5*y*y*y)(Math.max(-1, Math.min(1, x*dd))) : Math.tanh(x*dd)/tdd;
+          xl = sh(xl); xr = sh(xr); }
+        if(P.presence > 0){ xl += P.presence*v.pres.run(0, xl); xr += P.presence*v.pres.run(1, xr); }
+        if(P.low_cut > 25){ xl = v.lc.run(0, xl); xr = v.lc.run(1, xr); }
+        if(chopB){ const g = 0.5 + 0.5*Math.tanh(14*Math.sin(TAU*t/sr/(chopB*spb))), m = 1 - P.chop_depth*(1 - g); xl *= m; xr *= m; }
+        if(P.sub_level > 0){ const sf = fr*Math.pow(2, P.sub_oct), dt = sf/sr; let s = P.sub_wave === 'triangle' ? 1 - 4*Math.abs(v.phS - 0.5) : Math.sin(TAU*v.phS);
+          v.phS = (v.phS + dt) % 1; s *= Math.min(1, t/(0.004*sr)); xl += s*P.sub_level; xr += s*P.sub_level; }
+        if(P.lfo_amp){ const m = 1 - P.lfo_amp*lfo; xl *= m; xr *= m; }
+        const mid = (xl + xr)/2, side = (xl - xr)/2*P.width;
+        L[i] += (mid + side)*a*gain; R[i] += (mid - side)*a*gain;
+        v.t++; v.cnt++;
+      }
+    } }
+    this.voices = this.voices.filter(v => !v.done);
+    for(let i = 0; i < n; i++){ for(const ch of (R === L ? [L] : [L, R])){ const x = ch[i]; if(Math.abs(x) > 0.9) ch[i] = Math.sign(x)*(0.9 + 0.1*Math.tanh((Math.abs(x) - 0.9)/0.1)); } }
+    return true; }
+}
+registerProcessor('sl-synth', SLSynth);`;
+
+// the live instrument: one AudioContext for the keys (the worklet above), the rendered phrases and the scope
+const SYNLIVE={ctx:null, node:null, ready:null, held:new Map(), aud:[], audT:[]};
+function synLive(){ if(SYNLIVE.ready) return SYNLIVE.ready;
+  SYNLIVE.ready=(async()=>{ const C=window.AudioContext||window.webkitAudioContext; const ctx=new C({latencyHint:'interactive'}); SYNLIVE.ctx=ctx; SYN.ctx=ctx;
+    SYN.an=ctx.createAnalyser(); SYN.an.fftSize=2048; SYN.an.connect(ctx.destination);
+    try{ const url=URL.createObjectURL(new Blob([SL_WORKLET],{type:'application/javascript'})); await ctx.audioWorklet.addModule(url);
+      SYNLIVE.node=new AudioWorkletNode(ctx,'sl-synth',{numberOfInputs:0, outputChannelCount:[2]}); SYNLIVE.node.connect(SYN.an); synLivePatch(); }
+    catch(e){ SYNLIVE.node=null; console.warn('live synth unavailable', e); }
+    return ctx; })();
+  return SYNLIVE.ready; }
+function synLivePatch(){ if(SYNLIVE.node&&SYN.params) SYNLIVE.node.port.postMessage({type:'patch', p:SYN.params, bpm:SYN.bpm}); }
+async function synNoteOn(m){ const ctx=await synLive(); if(ctx.state==='suspended') ctx.resume();
+  if(!SYNLIVE.node){ synPreview('key', m-45); return; }                        // no AudioWorklet: fall back to a rendered note
+  SYNLIVE.node.port.postMessage({type:'on', m}); }
+function synNoteOff(m){ if(SYNLIVE.node) SYNLIVE.node.port.postMessage({type:'off', m}); }
+function synKeyDown(m){ if(SYNLIVE.held.has(m)) return; SYNLIVE.held.set(m,1); const k=$(`#synthPage .k[data-m="${m}"]`); if(k) k.classList.add('on'); synNoteOn(m); }
+function synKeyUp(m){ if(!SYNLIVE.held.has(m)) return; SYNLIVE.held.delete(m); const k=$(`#synthPage .k[data-m="${m}"]`); if(k) k.classList.remove('on'); synNoteOff(m); }
+function synAllUp(){ [...SYNLIVE.held.keys()].forEach(synKeyUp); if(SYNLIVE.node) SYNLIVE.node.port.postMessage({type:'alloff'}); }
+// a quick sample of any sound in the sidebar, played live with that sound's own settings (the editor is untouched)
+const SYN_SAMPLE={bass:[[33,0,0.45],[33,0.5,0.2],[36,0.75,0.45],[31,1.25,0.7]], lead:[[69,0,0.3],[72,0.33,0.3],[76,0.66,0.6],[74,1.33,0.5]],
+  pad:[[57,0,1.6],[60,0,1.6],[64,0,1.6],[67,0,1.6]], chords:[[57,0,0.5],[60,0,0.5],[64,0,0.5],[57,0.75,0.5],[60,0.75,0.5],[65,0.75,0.5]],
+  pluck:[[64,0,0.2],[67,0.22,0.2],[71,0.44,0.2],[76,0.66,0.5]], arp:[[57,0,0.12],[64,0.15,0.12],[69,0.3,0.12],[72,0.45,0.12],[69,0.6,0.12],[64,0.75,0.12]]};
+async function synAudition(params, role, btn){ const ctx=await synLive(); if(ctx.state==='suspended') ctx.resume();
+  SYNLIVE.audT.forEach(clearTimeout); SYNLIVE.audT=[]; if(!SYNLIVE.node) return;
+  $$('#synthPage .synside .aud.on').forEach(b=>b.classList.remove('on')); if(btn) btn.classList.add('on');
+  const notes=SYN_SAMPLE[role]||SYN_SAMPLE.lead, sc=60/140/0.5;           // the sample's beat grid is 140 BPM
+  SYNLIVE.node.port.postMessage({type:'alloff'});
+  notes.forEach(([m,t,d])=>{ SYNLIVE.audT.push(setTimeout(()=>SYNLIVE.node.port.postMessage({type:'on', m, p:params}), t*sc*1000));
+    SYNLIVE.audT.push(setTimeout(()=>SYNLIVE.node.port.postMessage({type:'off', m}), (t+d)*sc*1000)); });
+  const end=Math.max(...notes.map(([,t,d])=>t+d))*sc*1000+400; SYNLIVE.audT.push(setTimeout(()=>{ if(btn) btn.classList.remove('on'); }, end)); }
+const SYN={q:'', closed:{}, data:null, params:null, name:'', role:'bass', what:'bass', bpm:140, auto:true, timer:null, audio:null,
   dirty:false, F:{}, list:[], idx:-1, kbBase:36, ctx:null, an:null, raf:0};
 const SYN_MODS=[  // [schema group, title, picture, grid columns]
   ['Oscillator A','OSC A','osc',5],['Oscillator B','OSC B','osc',5],['Sub & noise','SUB · NOISE','',3],['Pitch','PITCH','',2],
@@ -2839,7 +2996,7 @@ function synControl(f){ const v=SYN.params[f.id], lab=SYN_SHORT[f.label]||f.labe
     ${synKnobSvg(f,v)}<div class="kl">${esc(lab)}</div><div class="kn">${esc(synFmt(f,v))}</div></div>`; }
 function synSet(id,v,fromUser){ const f=SYN.F[id]; SYN.params[id]=v; const k=$(`#synthPage .sknob[data-k="${id}"]`);
   if(k){ k.querySelector('svg').outerHTML=synKnobSvg(f,v); k.querySelector('.kn').textContent=synFmt(f,v); }
-  synPictures(f.group); if(fromUser) synChanged(); }
+  synPictures(f.group); synLivePatch(); if(fromUser) synChanged(); }
 function synKnobEvents(k){ const id=k.dataset.k, f=SYN.F[id];
   const step=e=>f.kind==='int'?1/(f.hi-f.lo):(e&&e.shiftKey?0.002:0.01);
   k.onpointerdown=e=>{ e.preventDefault(); k.setPointerCapture(e.pointerId); k.focus(); k.classList.add('drag');
@@ -2896,7 +3053,7 @@ function synPictures(group){ const P=SYN.params; if(!P) return;
   if(!group||group==='Amp envelope') synDrawEnv('synPic_aenv','ae'); if(!group||group==='LFO') synDrawLfo(); }
 function synScope(){ cancelAnimationFrame(SYN.raf); if($('#synthPage').style.display!=='block') return;
   const C=synCanvas('synScope'); if(C){ const {g,w,h}=C; synGrid(C); g.strokeStyle=C.acc2; g.lineWidth=1.5; g.beginPath();
-    if(SYN.an&&SYN.audio&&!SYN.audio.paused){ const b=new Float32Array(SYN.an.fftSize); SYN.an.getFloatTimeDomainData(b);
+    if(SYN.an&&((SYN.audio&&!SYN.audio.paused)||SYNLIVE.held.size||SYNLIVE.audT.length)){ const b=new Float32Array(SYN.an.fftSize); SYN.an.getFloatTimeDomainData(b);
       let s=0; for(let i=1;i<b.length/2;i++) if(b[i-1]<0&&b[i]>=0){ s=i; break; }   // steady trace: start on an upward zero crossing
       const n=Math.min(b.length-s,1024); for(let i=0;i<n;i++){ const x=i/(n-1)*w, y=h/2-b[s+i]*h*0.45; i?g.lineTo(x,y):g.moveTo(x,y); } }
     else { g.moveTo(0,h/2); g.lineTo(w,h/2); } g.stroke(); }
@@ -2906,37 +3063,41 @@ async function synPreview(what,root){ if(!SYN.params) return; const busy=$('#syn
   const r=await api('/api/synth/preview',{params:SYN.params, what:what||SYN.what, bpm:SYN.bpm, root:root||0});
   if($('#synBusy')) $('#synBusy').textContent='';
   if(r.error){ synMsg(r.error); return; }
-  if(!SYN.audio){ SYN.audio=new Audio(); try{ SYN.ctx=new (window.AudioContext||window.webkitAudioContext)(); const src=SYN.ctx.createMediaElementSource(SYN.audio);
-      SYN.an=SYN.ctx.createAnalyser(); SYN.an.fftSize=2048; src.connect(SYN.an); SYN.an.connect(SYN.ctx.destination); }catch(e){ SYN.an=null; } }
+  if(!SYN.audio){ SYN.audio=new Audio(); try{ await synLive(); SYN.ctx.createMediaElementSource(SYN.audio).connect(SYN.an); }catch(e){} }
   if(SYN.ctx&&SYN.ctx.state==='suspended') SYN.ctx.resume();
   SYN.audio.pause(); SYN.audio.src=r.url+'?t='+TOKEN; SYN.audio.play().catch(()=>{}); }
 function synMsg(t){ const s=$('#synStat'); if(s) s.textContent=t||''; }
-function synChanged(){ SYN.dirty=true; const b=$('#synSave'); if(b) b.classList.add('acc'); if(SYN.auto){ clearTimeout(SYN.timer); SYN.timer=setTimeout(()=>synPreview(),350); } }
+function synChanged(){ SYN.dirty=true; const b=$('#synSave'); if(b) b.classList.add('acc'); if(SYN.auto){ clearTimeout(SYN.timer); SYN.timer=setTimeout(()=>{ if(!SYNLIVE.held.size) synPreview(); },350); } }
 function synLoad(name, role, params){ SYN.params=JSON.parse(JSON.stringify(params)); SYN.name=name; SYN.role=role||'bass'; SYN.dirty=false;
-  SYN.what=SYN.role==='bass'?'bass':(SYN.role==='pad'||SYN.role==='chords')?'chords':'lead'; SYN.kbBase=SYN.role==='bass'?24:48; synDraw(); }
-function synList(){ const D=SYN.data; SYN.list=[...D.templates.map(t=>({name:t.name, role:t.role, params:t.params, tpl:1})), ...D.patches]; }
+  SYN.what=SYN.role==='bass'?'bass':(SYN.role==='pad'||SYN.role==='chords')?'chords':'lead'; SYN.kbBase=SYN.role==='bass'?24:48; synLivePatch(); synDraw(); }
+function synList(){ const D=SYN.data; SYN.list=[...D.patches.map(p=>({...p, cat:'My synths'})),
+    ...D.categories.flatMap(c=>D.templates.filter(t=>t.cat===c).map(t=>({name:t.name, role:t.role, cat:c, params:t.params, tpl:1})))]; }
+function synSide(){ const q=(SYN.q||'').toLowerCase().trim(), cats=['My synths',...SYN.data.categories];
+  return cats.map(c=>{ const rows=SYN.list.map((e,i)=>[e,i]).filter(([e])=>e.cat===c&&(!q||e.name.toLowerCase().includes(q)||c.toLowerCase().includes(q)||e.role.includes(q)));
+    if(c==='My synths'&&!rows.length&&!q) return `<details open><summary>My synths <i>0</i></summary><div class="synempty">Save a sound and it appears here.</div></details>`;
+    if(!rows.length) return '';
+    return `<details ${q||SYN.closed[c]!==true?'open':''} data-cat="${esc(c)}"><summary>${esc(c)} <i>${rows.length}</i></summary>${rows.map(([e,i])=>
+      `<div class="synitem ${i===SYN.idx?'cur':''}" data-i="${i}"><button class="aud" data-i="${i}" title="Hear a quick sample">▶</button><span>${esc(e.name)}</span><em>${esc(e.role)}</em></div>`).join('')}</details>`; }).join('')
+    || '<div class="synempty">Nothing matches.</div>'; }
 function synPick(i){ if(SYN.dirty&&!confirm('Discard your unsaved changes?')) return false; const n=SYN.list.length; i=((i%n)+n)%n; SYN.idx=i; const e=SYN.list[i];
-  synLoad(e.tpl?(e.name==='Init'?'My synth':'My '+e.name.toLowerCase()):e.name, e.role, e.params); synPreview(); return true; }
+  synLoad(e.tpl?(e.name==='Init'||e.name==='New synth'?'My synth':'My '+e.name.toLowerCase()):e.name, e.role, e.params); synPreview(); return true; }
 // ---- the page
 async function openSynth(){ closeModal(); const pg=$('#synthPage'); pg.style.display='block'; document.body.style.overflow='hidden';
   $('#synthBox').innerHTML='<div class="hint" style="padding:30px">Loading…</div>';
   try{ SYN.data=await api('/api/synth'); }catch(e){ $('#synthBox').innerHTML=`<div class="hint" style="padding:30px">Couldn't load the Synth Designer (${esc(String(e))}). <button class="btn" onclick="closeSynth()">Close</button></div>`; return; }
   SYN.F={}; SYN.data.schema.forEach(f=>SYN.F[f.id]=f); synList();
-  if(!SYN.params){ SYN.idx=SYN.list.findIndex(t=>t.name==='Held mid-bass'); const t=SYN.list[SYN.idx]; synLoad('My held mid-bass',t.role,t.params); } else synDraw();
+  if(!SYN.params){ SYN.idx=SYN.list.findIndex(t=>t.tpl&&t.name==='Held mid-bass'); const t=SYN.list[SYN.idx]; synLoad('My held mid-bass',t.role,t.params); } else synDraw();
   synScope(); }
 function closeSynth(){ if(SYN.dirty&&!confirm('Close without saving your changes?')) return; SYN.dirty=false; $('#synthPage').style.display='none';
-  document.body.style.overflow=''; cancelAnimationFrame(SYN.raf); if(SYN.audio) SYN.audio.pause(); }
+  document.body.style.overflow=''; cancelAnimationFrame(SYN.raf); if(SYN.audio) SYN.audio.pause(); synAllUp(); SYNLIVE.audT.forEach(clearTimeout); SYNLIVE.audT=[]; }
 function synthModal(){ openSynth(); }   // the 🎚 Sounds & instruments tab opens the same page
 function synDraw(){ const D=SYN.data, F=SYN.F, mine=D.patches.find(p=>p.name===SYN.name);
-  const cur=SYN.list[SYN.idx], curLabel=cur&&(cur.tpl?'★ '+cur.name:cur.name);
+  const cur=SYN.list[SYN.idx], curLabel=cur&&(cur.tpl?cur.cat+' · '+cur.name:'My synth · '+cur.name);
   const keys=[]; for(let i=0;i<25;i++){ const m=SYN.kbBase+i, b=[1,3,6,8,10].includes(m%12); keys.push(`<div class="k ${b?'b':'w'}" data-m="${m}">${m%12===0?'C'+(Math.floor(m/12)-1):''}</div>`); }
   $('#synthBox').innerHTML=`
   <div class="syntop">
     <div class="synlogo">🎨 <b>Synth Designer</b></div>
-    <div class="synbrowse"><button class="mini" id="synPrev" title="Previous sound">◀</button>
-      <select id="synFrom" title="Starting points (★) and your saved synths"><optgroup label="Starting points">${D.templates.map((t,i)=>`<option value="${i}" ${i===SYN.idx?'selected':''}>★ ${esc(t.name)}</option>`).join('')}</optgroup>
-      ${D.patches.length?`<optgroup label="My synths">${D.patches.map((p,i)=>`<option value="${D.templates.length+i}" ${D.templates.length+i===SYN.idx?'selected':''}>${esc(p.name)}</option>`).join('')}</optgroup>`:''}</select>
-      <button class="mini" id="synNext" title="Next sound">▶</button></div>
+    <div class="synbrowse"><button class="mini" id="synPrev" title="Previous sound">◀</button><b class="syncur" title="${esc(curLabel||'')}">${esc(curLabel||SYN.name||'')}</b><button class="mini" id="synNext" title="Next sound">▶</button></div>
     <label class="synf">Name <input id="synName" value="${esc(SYN.name)}" maxlength="40"></label>
     <label class="synf">Part <select id="synRole">${D.roles.map(r=>`<option ${r===SYN.role?'selected':''}>${r}</option>`).join('')}</select></label>
     <button class="mini ${SYN.dirty?'acc':''}" id="synSave">💾 Save</button>
@@ -2946,7 +3107,11 @@ function synDraw(){ const D=SYN.data, F=SYN.F, mine=D.patches.find(p=>p.name===S
     <button class="mini" id="synImp" title="Load a patch file someone sent you">⬆ Import</button><input type="file" id="synFile" accept=".json,application/json" hidden>
     <span style="flex:1"></span><button class="mini" id="synClose" title="Close (Esc)">✕</button>
   </div>
-  <div class="synrack">${SYN_MODS.map(([grp,title,pic,cols])=>{ const fs=D.schema.filter(f=>f.group===grp);
+  <div class="synbody"><aside class="synside">
+    <button class="btn p" id="synNew" title="Start a new synth from a plain saw">＋ New synth</button>
+    <input id="synQ" placeholder="Search sounds…" value="${esc(SYN.q)}" autocomplete="off">
+    <div id="synSideList">${synSide()}</div></aside>
+  <div class="synmain"><div class="synrack">${SYN_MODS.map(([grp,title,pic,cols])=>{ const fs=D.schema.filter(f=>f.group===grp);
       return `<section class="synmod" style="grid-column:span ${cols}"><h4>${title}</h4>
         ${pic?`<canvas class="synpic" id="synPic_${pic==='osc'?(grp.endsWith('A')?'a':'b'):pic}"></canvas>`:''}
         <div class="synsels">${fs.filter(f=>f.kind==='choice').map(synControl).join('')}</div>
@@ -2962,18 +3127,28 @@ function synDraw(){ const D=SYN.data, F=SYN.F, mine=D.patches.find(p=>p.name===S
       <div class="synhelp"><span id="synBusy"></span> <span id="synStat"></span></div></section>
     <section class="synmod synscope"><h4>SCOPE</h4><canvas id="synScope"></canvas></section>
     <section class="synmod synkb"><h4>KEYS <button class="mini" id="synKbDn" title="Octave down">−</button> <button class="mini" id="synKbUp" title="Octave up">+</button>
-      <span class="hint">click, or type Z S X D C V G B H N J M</span></h4><div class="synkeys">${keys.join('')}</div></section>
-  </div>`;
+      <span class="hint">hold or sweep · computer keys Z–M and Q–U</span></h4><div class="synkeys" id="synKeys">${keys.join('')}</div></section>
+  </div></div></div>`;
   // wire it up
   $$('#synthPage .sknob').forEach(synKnobEvents);
   $$('#synthPage select[data-syn]').forEach(el=>el.onchange=()=>{ synSet(el.dataset.syn, el.value, true); });
-  $$('#synthPage .synkeys .k').forEach(k=>k.onpointerdown=e=>{ e.preventDefault(); synKey(+k.dataset.m); });
-  $('#synFrom').onchange=e=>{ if(!synPick(+e.target.value)) synDraw(); };
+  const kb=$('#synKeys'); let kbDown=false, kbCur=null;
+  const keyAt=e=>{ const el=document.elementFromPoint(e.clientX,e.clientY); const k=el&&el.closest&&el.closest('#synKeys .k'); return k?+k.dataset.m:null; };
+  const kbTo=m=>{ if(m===kbCur) return; const old=kbCur; kbCur=m; if(m!==null) synKeyDown(m); if(old!==null) synKeyUp(old); };
+  kb.onpointerdown=e=>{ e.preventDefault(); kbDown=true; kb.setPointerCapture(e.pointerId); kbTo(keyAt(e)); };
+  kb.onpointermove=e=>{ if(kbDown) kbTo(keyAt(e)); };
+  kb.onpointerup=kb.onpointercancel=kb.onlostpointercapture=()=>{ if(!kbDown) return; kbDown=false; kbTo(null); };
+  const side=$('#synSideList');
+  side.onclick=e=>{ const a=e.target.closest('.aud'); if(a){ const x=SYN.list[+a.dataset.i]; synAudition(x.params, x.role, a); return; }
+    const it=e.target.closest('.synitem'); if(it) synPick(+it.dataset.i); };
+  side.addEventListener('toggle',e=>{ const d=e.target; if(d.dataset&&d.dataset.cat) SYN.closed[d.dataset.cat]=!d.open; },true);
+  $('#synQ').oninput=e=>{ SYN.q=e.target.value; side.innerHTML=synSide(); };
+  $('#synNew').onclick=()=>synPick(SYN.list.findIndex(t=>t.tpl&&t.name==='New synth'));
   $('#synPrev').onclick=()=>synPick(SYN.idx-1); $('#synNext').onclick=()=>synPick(SYN.idx+1);
   $('#synName').oninput=e=>{ SYN.name=e.target.value; SYN.dirty=true; $('#synSave').classList.add('acc'); };
   $('#synRole').onchange=e=>{ SYN.role=e.target.value; SYN.dirty=true; $('#synSave').classList.add('acc'); };
   $('#synWhat').onchange=e=>{ SYN.what=e.target.value; synPreview(); };
-  $('#synBpm').onchange=e=>{ SYN.bpm=Math.max(60,Math.min(200,+e.target.value||140)); synPreview(); };
+  $('#synBpm').onchange=e=>{ SYN.bpm=Math.max(60,Math.min(200,+e.target.value||140)); synLivePatch(); synPreview(); };
   $('#synAuto').onchange=e=>{ SYN.auto=e.target.checked; };
   $('#synPlay').onclick=()=>synPreview(); $('#synClose').onclick=closeSynth;
   $('#synKbDn').onclick=()=>{ SYN.kbBase=Math.max(12,SYN.kbBase-12); synDraw(); }; $('#synKbUp').onclick=()=>{ SYN.kbBase=Math.min(72,SYN.kbBase+12); synDraw(); };
@@ -2994,11 +3169,16 @@ function synDraw(){ const D=SYN.data, F=SYN.F, mine=D.patches.find(p=>p.name===S
     if(r.error){ synMsg('Not a synth patch: '+r.error); return; } D.patches=r.patches; synList(); META=await api('/api/meta'); renderSelected();
     SYN.idx=SYN.list.findIndex(x=>!x.tpl&&x.id===r.id); const p=SYN.list[SYN.idx]; if(p) synLoad(p.name,p.role,p.params); synMsg('Imported “'+(p?p.name:'patch')+'”.'); synPreview(); };
   requestAnimationFrame(()=>synPictures()); }
-function synKey(m){ const k=$(`#synthPage .k[data-m="${m}"]`); if(k){ k.classList.add('on'); setTimeout(()=>k.classList.remove('on'),220); } synPreview('key', m-45); }
+function synKey(m){ synKeyDown(m); setTimeout(()=>synKeyUp(m),400); }
 document.addEventListener('keydown',e=>{ if($('#synthPage').style.display!=='block'||$('#modal').classList.contains('on')) return;
   if(e.key==='Escape'){ e.preventDefault(); closeSynth(); return; }
-  if(/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||'')||e.ctrlKey||e.metaKey||e.altKey||e.repeat) return;
-  const i='zsxdcvgbhnjm'.indexOf(e.key.toLowerCase()); if(i>=0){ e.preventDefault(); synKey(SYN.kbBase+12+i); } }, true);
+  if(/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||'')||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.repeat){ if(synKbMap(e.key)!==null) e.preventDefault(); return; }
+  const m=synKbMap(e.key); if(m!==null){ e.preventDefault(); synKeyDown(m); } }, true);
+document.addEventListener('keyup',e=>{ if($('#synthPage').style.display!=='block') return; const m=synKbMap(e.key); if(m!==null) synKeyUp(m); }, true);
+window.addEventListener('blur',()=>{ if(window.SYNLIVE) synAllUp(); });
+function synKbMap(key){ key=String(key).toLowerCase(); let i='zsxdcvgbhnjm,'.indexOf(key); if(i>=0) return SYN.kbBase+i;
+  i='q2w3er5t6y7ui'.indexOf(key); if(i>=0) return SYN.kbBase+12+i; return null; }
 window.addEventListener('resize',()=>{ if($('#synthPage').style.display==='block') synPictures(); });
 // ------------------------------------------------------------- Sounds & instruments hub: every sound source in one window
 // Each tab is one of the windows above; the tab bar sits on top of whichever is open, so links between them stay in the hub.

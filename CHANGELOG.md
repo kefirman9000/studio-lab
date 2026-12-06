@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.37.0
+The Synth Designer becomes a live instrument, with a sound browser.
+
+- **The keys play live** (no more waiting for each note to render):
+  - **How it works:** a real-time copy of the song engine runs in the app's audio thread, with the same oscillators, ladder filter, envelopes, distortion, chop, sub and width. Measured against the song engine on all 46 starting points, levels differ by a median of 0.2 dB.
+  - **Playing:** notes start the moment you press a key, last while you hold it, play chords (up to 12 notes) and change as you turn knobs.
+  - **Sweeps and glide:** drag across the keys and each one plays as you pass it. With glide up, a held note slides to the next one.
+  - **Computer keys:** hold Z–M and Q–U to sustain.
+  - **Always in view:** the play / scope / keys bar stays pinned to the bottom of the page, and the scope shows the live keys too.
+- **Sound browser sidebar:**
+  - **New synth:** starts fresh from a plain saw.
+  - **Sounds:** your saved synths, then 44 starting points in categories (bass, wobble & growl, lead, pad, pluck & keys, arp, FX), with search.
+  - **Quick samples:** ▶ on any sound plays a short sample of it live, without leaving the sound you're editing.
+- **New starting points:** neuro reese, square acid, deep sub, 808 boom, pluck bass, funk bass, synthwave bass, rubber bass, slow wobble, fast wub, talking wobble, growl, tear, chopped mid-bass, laser wobble, square lead, sync-ish lead, soft sine lead, chip lead, screamer, whistle, glass pad, dark pad, strings pad, breathing pad, bell pluck, house stab, electric piano, organ, marimba-ish, trance arp, gated saw, bleep, riser, laser zap and noise sweep.
+
 ## 2.36.0
 The Synth Designer gets its own page, laid out like a soft synth.
 
