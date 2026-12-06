@@ -112,15 +112,20 @@ Everything that makes sound lives in one window: click **🎚 Sounds & instrumen
 
 ### Synth Designer
 
-Build your own synth sounds in **🎚 Sounds & instruments → 🎨 Synth Designer**. Start from a starting point (held mid-bass, classic wobble, reese, acid line, supersaw lead, pluck, warm pad, sub only) or from scratch, and shape it with sliders:
+Build your own synth sounds with **🎨 Synth Designer** (top bar, or 🎚 Sounds & instruments → 🎨 Synth Designer). It opens as its own full-screen page, laid out like a soft synth: a panel for each section, each with knobs and a live picture.
 
-- **Sound sources:** two oscillators (saw, square, pulse, triangle or sine, each with up to 7 detuned unison voices), a sub and noise.
-- **Pitch:** glide and a pitch drop at the start of each note.
-- **Filter:** low-pass, high-pass or band-pass, with its own envelope and key tracking.
-- **Movement:** an amp envelope, a beat-synced LFO to the cutoff, pitch or level (set it to **song** to follow the wobble each genre writes) and a rhythmic chop.
-- **Tone:** distortion, a presence lift, a low cut for the upper layer and stereo width.
+- **OSC A / OSC B:** two oscillators (saw, square, pulse, triangle or sine, up to 7 detuned unison voices each), with their waveforms drawn as you change them.
+- **SUB · NOISE and PITCH:** a sub and noise, glide, and a pitch drop at the start of each note.
+- **FILTER:** low-pass, high-pass or band-pass with key tracking and drive, with its response curve drawn live. FILTER ENV and AMP ENV draw their envelope shapes.
+- **LFO:** locks to the beat (or set it to **song** to follow the wobble each genre writes) and can move the cutoff, pitch or level, with its shape drawn. **CHOP** gates the sound in rhythm.
+- **DRIVE · TONE:** distortion, a presence lift, a low cut for the upper layer, stereo width and level.
 
-Press **▶ Play** to hear a bass line, lead line, chords or one long note at any tempo. With **Play while I tweak** on, every change plays again. The sound comes from the same engine that renders your songs, so what you hear is exactly what you get.
+**Turning knobs:** drag up or down (hold Shift for fine moves), scroll or use the arrow keys. Double-click resets a knob.
+
+**Playing it:**
+- **Presets:** step through the starting points (held mid-bass, classic wobble, reese, acid line, supersaw lead, pluck, warm pad, sub only) and your own synths with ◀ ▶.
+- **Hearing it:** **▶ Play** plays a bass line, lead line, chords or one long note at any tempo, and with **Play while I tweak** on, every change plays again. The keys play single notes: click them or type Z S X D C V G B H N J M. The scope shows the waveform as it plays.
+- **What you hear is what you get:** the sound comes from the same engine that renders your songs.
 
 **💾 Save** adds it to every sound menu as **My synth: …**, and **✅ Use in my song** makes it the part's sound for the next song. **⬇ Export** saves a small .json file that lists every setting, to back it up or send to someone, and **⬆ Import** loads one. Saved synths are kept when you update.
 

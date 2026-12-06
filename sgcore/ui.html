@@ -241,15 +241,44 @@ canvas.wave{width:100%;height:46px;display:block;margin:10px 0 6px;cursor:pointe
 .rtabs{display:flex;gap:4px;margin-bottom:12px}
 .hint{font-size:12px;color:var(--muted)}
 .modal .box.wide{width:min(860px,95vw)}
-.synbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
-.synbar label{display:flex;gap:5px;align-items:center;font-size:12px;white-space:nowrap}
-.synbar select,.synbar input{width:auto;margin:0}.synbar .btn{padding:6px 14px}
-.syngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:8px}
-.syngrid fieldset{border:1px solid var(--line);border-radius:10px;padding:6px 10px 8px;margin:0}
-.syngrid legend{font-size:12px;font-weight:600;padding:0 4px}
-.synrow{display:grid;grid-template-columns:96px 1fr 72px;gap:6px;align-items:center;font-size:12px;margin:3px 0}
-.synrow>span{color:var(--muted)}.synrow>i{font-style:normal;font-family:var(--mono);font-size:11px;text-align:right;color:var(--muted)}
-.synrow input[type=range]{width:100%}.synrow select{width:100%}
+#synthPage{position:fixed;inset:0;background:var(--bg);display:none;z-index:8;overflow:auto}
+#synthPage .synwrap{max-width:1320px;margin:0 auto;padding:14px 18px 22px}
+.syntop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+.synlogo{font-size:15px;margin-right:6px}.synbrowse{display:flex;gap:4px;align-items:center}
+.synbrowse select{min-width:200px;width:auto;margin:0;font-weight:600}
+.synf{display:flex;gap:5px;align-items:center;font-size:12px;color:var(--muted);white-space:nowrap}
+.synf input,.synf select{width:auto;margin:0}.synf #synName{width:150px}
+.synrack{display:grid;grid-template-columns:repeat(15,1fr);gap:10px}
+.synmod{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;min-width:0;position:relative}
+.synmod h4{margin:0 0 6px;font-size:10.5px;letter-spacing:.14em;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px}
+.synmod h4::before{content:"";width:3px;height:12px;border-radius:2px;background:var(--acc)}
+.synpic{display:block;width:100%;height:62px;background:var(--bg);border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
+.synsels{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.synsel{display:flex;flex-direction:column;font-size:10px;color:var(--muted);gap:2px;flex:1;min-width:84px}
+.synsel select{width:100%;margin:0;padding:3px 6px;font-size:12px}
+.synknobs{display:flex;flex-wrap:wrap;gap:2px 4px}
+.sknob{width:58px;text-align:center;cursor:ns-resize;user-select:none;touch-action:none;outline:none;border-radius:8px;padding:2px 0}
+.sknob:focus-visible{box-shadow:0 0 0 2px var(--acc)}
+.sknob svg{width:44px;height:44px;display:block;margin:0 auto}
+.sknob .kt{fill:none;stroke:var(--line);stroke-width:4;stroke-linecap:round}
+.sknob .kv{fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round}
+.sknob .kb{fill:var(--panel2);stroke:var(--line);stroke-width:1.5}
+.sknob .kp{stroke:var(--text);stroke-width:2.4;stroke-linecap:round}
+.sknob:hover .kb,.sknob.drag .kb{stroke:var(--acc)}
+.sknob .kl{font-size:10.5px;color:var(--muted);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sknob .kn{font-size:10.5px;font-family:var(--mono);color:var(--text);white-space:nowrap}
+.synhelp{font-size:11.5px;color:var(--muted);margin-top:4px}
+.synplay{display:grid;grid-template-columns:4fr 3fr 5fr;gap:10px;margin-top:10px}
+.synrow2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}.synrow2 select{width:auto;margin:0}
+#synScope{display:block;width:100%;height:92px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.synkb h4 .mini{padding:1px 7px;font-size:11px}.synkb h4 .hint{font-weight:400;letter-spacing:0;margin-left:6px}
+.synkeys{position:relative;display:flex;height:92px;user-select:none}
+.synkeys .k{cursor:pointer;font-size:9px;color:var(--muted);display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px}
+.synkeys .w{flex:1;background:linear-gradient(180deg,#e9ebf1,#cfd3dd);border:1px solid #0006;border-radius:0 0 5px 5px;color:#556}
+.synkeys .b{width:0;position:relative;z-index:1}
+.synkeys .b::after{content:"";position:absolute;left:-7px;top:0;width:14px;height:58px;background:linear-gradient(180deg,#2a2e3a,#0d0f14);border-radius:0 0 4px 4px;border:1px solid #000}
+.synkeys .w.on{background:var(--acc)}.synkeys .b.on::after{background:var(--acc)}
+@media (max-width:1000px){.synrack{grid-template-columns:repeat(6,1fr)}.synrack .synmod{grid-column:span 3!important}.synplay{grid-template-columns:1fr}}
 .queue{margin-top:6px;font-size:12px}.queue .qi{display:flex;gap:6px;align-items:center;padding:2px 0}.queue .qi span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.queue .qi.on{color:var(--acc2)}
 #editor{position:fixed;inset:0;background:#000c;display:none;z-index:8;overflow:auto;padding:24px}
 #editor .ebox{max-width:1000px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
@@ -412,6 +441,7 @@ select:focus,input[type=number]:focus,input[type=text]:focus{border-color:color-
   <div class="ver" id="ver"></div>
   <div class="sp vizwrap"><canvas id="viz" title="Levels - change or turn off in ⚙ Options"></canvas></div>
   <button class="hbtn" id="startBtn" title="The quick way: pick a kind of music and press one button">✨ Start here</button>
+  <button class="hbtn" id="synthBtn" title="Synth Designer: build your own synth sounds and use them in your songs">🎨 Synth Designer</button>
   <button class="hbtn" id="hubBtn" title="Everything that makes sound: real instruments, your VST plugins and orchestra, genre plugins, your own samples">🎚 Sounds &amp; instruments</button>
   <button class="hbtn" id="undoBtn" disabled title="Undo the last change to your settings (Ctrl+Z)">↶</button>
   <button class="hbtn" id="redoBtn" disabled title="Redo (Ctrl+Shift+Z)">↷</button>
@@ -633,6 +663,7 @@ select:focus,input[type=number]:focus,input[type=text]:focus{border-color:color-
 
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 <div id="editor"><div class="ebox" id="editorBox"></div></div>
+<div id="synthPage"><div class="synwrap" id="synthBox"></div></div>
 <div id="dropHint">Drop a song - one of your Studio Lab projects opens in the editor, any other song becomes a reference</div>
 
 <script>
@@ -2773,91 +2804,202 @@ function browseModal(){
   draw(); $('#brQ').focus();
 }
 
-// ------------------------------------------------------------- (2.35) 🎨 Synth Designer: build your own synths
-// Controls are drawn from the engine's own settings table (/api/synth), previews are rendered by the same engine that
-// renders songs, and a saved patch shows up as "My synth: …" in every sound menu.
-const SYN={data:null, params:null, name:'', role:'bass', what:'bass', bpm:140, auto:true, timer:null, audio:null, dirty:false};
-function synLogPos(f,v){ return Math.round(1000*Math.log(v/f.lo)/Math.log(f.hi/f.lo)); }
-function synLogVal(f,x){ return f.lo*Math.pow(f.hi/f.lo, x/1000); }
-function synFmt(f,v){ if(f.kind==='choice') return v; if(f.kind==='int') return (v>0&&f.unit==='st'?'+':'')+v+(f.unit?' '+f.unit:'');
+// ------------------------------------------------------------- (2.36) 🎨 Synth Designer: its own full-screen page
+// Laid out like a hardware / plugin synth: a module per section with knobs, a live picture of each oscillator, the
+// filter curve, the envelopes and the LFO, a preset browser, a playable keyboard and a scope. The controls come from
+// the engine's settings table (/api/synth) and every preview is rendered by the same engine that renders songs.
+const SYN={data:null, params:null, name:'', role:'bass', what:'bass', bpm:140, auto:true, timer:null, audio:null,
+  dirty:false, F:{}, list:[], idx:-1, kbBase:36, ctx:null, an:null, raf:0};
+const SYN_MODS=[  // [schema group, title, picture, grid columns]
+  ['Oscillator A','OSC A','osc',5],['Oscillator B','OSC B','osc',5],['Sub & noise','SUB · NOISE','',3],['Pitch','PITCH','',2],
+  ['Filter','FILTER','filter',5],['Filter envelope','FILTER ENV','fenv',4],['Amp envelope','AMP ENV','aenv',4],['Chop','CHOP','',2],
+  ['LFO','LFO','lfo',7],['Drive & tone','DRIVE · TONE','',8]];
+const SYN_SHORT={'Unison voices':'Voices','Unison detune':'Detune','Pulse width':'Width','Envelope amount':'Env amt','Key tracking':'Key trk',
+  'Filter drive':'Drive','Sub level':'Sub','Sub octave':'Sub oct','Pitch drop':'Drop','Pitch drop time':'Drop time','Glide time':'Glide',
+  'Chop depth':'Depth','Presence (1-4 kHz)':'Presence','Low cut (upper layer)':'Low cut','Stereo width':'Width','Output level':'Level',
+  'Semitones':'Semi','To cutoff':'→ Cutoff','To pitch':'→ Pitch','To level':'→ Level','Fade in':'Fade','Noise':'Noise'};
+// ---- knobs
+function synPos(f,v){ return f.kind==='log'?Math.log(v/f.lo)/Math.log(f.hi/f.lo):(v-f.lo)/(f.hi-f.lo); }
+function synVal(f,x){ x=Math.max(0,Math.min(1,x)); if(f.kind==='log') return f.lo*Math.pow(f.hi/f.lo,x);
+  const v=f.lo+x*(f.hi-f.lo); if(f.kind==='int') return Math.round(v); const span=f.hi-f.lo, q=span>=20?0.1:span>=2?0.01:0.001; return Math.round(v/q)*q; }
+function synFmt(f,v){ if(f.kind==='choice') return v; if(f.kind==='int') return (v>0&&f.lo<0?'+':'')+v+(f.unit?' '+f.unit:'');
+  if(f.unit==='Hz') return v>=1000?(v/1000).toFixed(v>=10000?1:2)+' kHz':Math.round(v)+' Hz';
   const span=f.hi-f.lo, dp=span>=20?0:(f.unit==='s'&&Math.abs(v)<0.1?3:2);
-  const t=f.unit==='Hz'?(v>=1000?(v/1000).toFixed(v>=10000?1:2)+' k':Math.round(v)+' '):((v>0&&(f.unit==='st'||f.id==='f_env')?'+':'')+v.toFixed(dp));
-  return f.unit==='Hz'?t+'Hz':t+(f.unit?' '+f.unit:''); }
-function synControl(f){ const v=SYN.params[f.id];
-  if(f.kind==='choice') return `<label class="synrow"><span>${esc(f.label)}</span><select data-syn="${f.id}" style="grid-column:2/4">${f.opts.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
-  const pos=f.kind==='log'?synLogPos(f,v):v, lo=f.kind==='log'?0:f.lo, hi=f.kind==='log'?1000:f.hi, st=f.kind==='int'?1:f.kind==='log'?1:(f.hi-f.lo)/500;
-  return `<label class="synrow"><span>${esc(f.label)}</span><input type="range" data-syn="${f.id}" min="${lo}" max="${hi}" step="${st}" value="${pos}"><i data-val="${f.id}">${esc(synFmt(f,v))}</i></label>`; }
-async function synPreview(){ if(!SYN.params) return; const busy=$('#synBusy'); if(busy) busy.textContent='♪ rendering…';
-  const r=await api('/api/synth/preview',{params:SYN.params, what:SYN.what, bpm:SYN.bpm});
+  if(f.unit==='s'&&v>=1) return v.toFixed(2)+' s'; if(f.unit==='s') return Math.round(v*1000)+' ms';
+  return (v>0&&f.lo<0?'+':'')+v.toFixed(dp)+(f.unit?' '+f.unit:''); }
+function synArc(a0,a1,r){ const p=a=>[24+r*Math.cos((a-90)*Math.PI/180), 24+r*Math.sin((a-90)*Math.PI/180)];
+  const [x0,y0]=p(a0),[x1,y1]=p(a1); return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${Math.abs(a1-a0)>180?1:0} ${a1>a0?1:0} ${x1.toFixed(2)} ${y1.toFixed(2)}`; }
+function synKnobSvg(f,v){ const x=synPos(f,v), a=-135+270*x, bi=f.lo<0&&f.hi>0, a0=bi?-135+270*synPos(f,0):-135;
+  const p=[24+13*Math.cos((a-90)*Math.PI/180),24+13*Math.sin((a-90)*Math.PI/180)];
+  return `<svg viewBox="0 0 48 48"><path d="${synArc(-135,135,19)}" class="kt"/>${Math.abs(a-a0)>0.5?`<path d="${synArc(Math.min(a,a0),Math.max(a,a0),19)}" class="kv"/>`:''}
+    <circle cx="24" cy="24" r="14.5" class="kb"/><line x1="24" y1="24" x2="${p[0].toFixed(2)}" y2="${p[1].toFixed(2)}" class="kp"/></svg>`; }
+function synControl(f){ const v=SYN.params[f.id], lab=SYN_SHORT[f.label]||f.label;
+  if(f.kind==='choice') return `<label class="synsel"><span>${esc(lab)}</span><select data-syn="${f.id}">${f.opts.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+  return `<div class="sknob" data-k="${f.id}" tabindex="0" title="${esc(f.label)} - drag up/down (Shift: fine), scroll, arrow keys; double-click to reset">
+    ${synKnobSvg(f,v)}<div class="kl">${esc(lab)}</div><div class="kn">${esc(synFmt(f,v))}</div></div>`; }
+function synSet(id,v,fromUser){ const f=SYN.F[id]; SYN.params[id]=v; const k=$(`#synthPage .sknob[data-k="${id}"]`);
+  if(k){ k.querySelector('svg').outerHTML=synKnobSvg(f,v); k.querySelector('.kn').textContent=synFmt(f,v); }
+  synPictures(f.group); if(fromUser) synChanged(); }
+function synKnobEvents(k){ const id=k.dataset.k, f=SYN.F[id];
+  const step=e=>f.kind==='int'?1/(f.hi-f.lo):(e&&e.shiftKey?0.002:0.01);
+  k.onpointerdown=e=>{ e.preventDefault(); k.setPointerCapture(e.pointerId); k.focus(); k.classList.add('drag');
+    let y=e.clientY, x=synPos(f,SYN.params[id]);
+    k.onpointermove=m=>{ x+=(y-m.clientY)/(m.shiftKey?900:180); y=m.clientY; x=Math.max(0,Math.min(1,x)); const v=synVal(f,x); if(v!==SYN.params[id]) synSet(id,v,true); };
+    k.onpointerup=()=>{ k.onpointermove=null; k.classList.remove('drag'); }; };
+  k.onwheel=e=>{ e.preventDefault(); synSet(id,synVal(f,synPos(f,SYN.params[id])+(e.deltaY<0?1:-1)*step(e)),true); };
+  k.ondblclick=()=>synSet(id,f.default,true);
+  k.onkeydown=e=>{ const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key]; if(!d) return; e.preventDefault(); e.stopPropagation();
+    synSet(id,synVal(f,synPos(f,SYN.params[id])+d*step(e)),true); }; }
+// ---- pictures: what each module is doing, redrawn as you turn its knobs
+function synCanvas(id){ const c=$('#'+id); if(!c) return null; const r=c.getBoundingClientRect(), d=window.devicePixelRatio||1;
+  if(c.width!==Math.round(r.width*d)){ c.width=Math.round(r.width*d); c.height=Math.round(r.height*d); }
+  const g=c.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,r.width,r.height);
+  const cs=getComputedStyle(document.body); return {g, w:r.width, h:r.height, acc:cs.getPropertyValue('--acc').trim()||'#7c5cff',
+    acc2:cs.getPropertyValue('--acc2').trim()||'#29d3b2', line:cs.getPropertyValue('--line').trim()||'#333', muted:cs.getPropertyValue('--muted').trim()||'#888'}; }
+function synGrid(C){ const {g,w,h}=C; g.strokeStyle=C.line; g.lineWidth=1; g.beginPath(); for(let i=1;i<4;i++){ g.moveTo(w*i/4,0); g.lineTo(w*i/4,h); } g.moveTo(0,h/2); g.lineTo(w,h/2); g.stroke(); }
+function synWave(kind,ph,pw){ ph=((ph%1)+1)%1; if(kind==='saw') return 1-2*ph; if(kind==='square') return ph<0.5?1:-1; if(kind==='pulse') return ph<pw?1:-1;
+  if(kind==='triangle') return 1-4*Math.abs(ph-0.5); return Math.sin(2*Math.PI*ph); }
+function synDrawOsc(o){ const C=synCanvas('synPic_'+o); if(!C) return; const P=SYN.params, {g,w,h}=C; synGrid(C);
+  const v=P[o+'_voices'], lvl=P[o+'_level'], cyc=2*Math.pow(2,P[o+'_oct'])*Math.pow(2,P[o+'_semi']/12);
+  for(let k=0;k<v;k++){ const det=v>1?(k/(v-1)*2-1)*P[o+'_detune']/1200*6:0; g.globalAlpha=v>1?(k===(v-1)/2|0?0.95:0.35):0.95;
+    g.strokeStyle=o==='a'?C.acc:C.acc2; g.lineWidth=1.6; g.beginPath();
+    for(let i=0;i<=w;i++){ const y=h/2-synWave(P[o+'_wave'],i/w*cyc*(1+det)+k*0.137*(v>1),P[o+'_pw'])*h*0.4*Math.max(lvl,0.04); i?g.lineTo(i,y):g.moveTo(i,y); } g.stroke(); }
+  g.globalAlpha=1; if(lvl<=0){ g.fillStyle=C.muted; g.font='11px var(--font)'; g.fillText('off - turn Level up',8,14); } }
+function synDrawFilter(){ const C=synCanvas('synPic_filter'); if(!C) return; const P=SYN.params, {g,w,h}=C; synGrid(C);
+  const fc=P.f_cut, q=P.f_res, t=P.f_type, X=f=>Math.log(f/20)/Math.log(1000)*w, db2y=db=>h*0.18-db/48*h*0.8;
+  g.strokeStyle=C.acc; g.lineWidth=2; g.beginPath();
+  for(let i=0;i<=w;i++){ const f=20*Math.pow(1000,i/w), r=f/fc; let m;
+    if(t==='off') m=1; else if(t==='hp12') m=r*r/Math.sqrt(Math.pow(1-r*r,2)+Math.pow(r/(0.5+9*q**1.5),2));
+    else if(t==='bp12') m=(r/(0.5+9*q**1.5))/Math.sqrt(Math.pow(1-r*r,2)+Math.pow(r/(0.5+9*q**1.5),2));
+    else { const o=t==='lp24'?4:2; m=1/Math.sqrt(1+Math.pow(r,2*o)); m*=1+q*(t==='lp24'?5:3)*Math.exp(-Math.pow(Math.log2(r)*3,2)); }
+    const y=db2y(Math.max(-48,20*Math.log10(m+1e-6))); i?g.lineTo(i,y):g.moveTo(i,y); }
+  g.stroke(); g.lineTo(w,h); g.lineTo(0,h); g.closePath(); g.globalAlpha=0.12; g.fillStyle=C.acc; g.fill(); g.globalAlpha=1;
+  if(t!=='off'){ g.strokeStyle=C.muted; g.setLineDash([3,3]); g.beginPath(); g.moveTo(X(fc),0); g.lineTo(X(fc),h); g.stroke(); g.setLineDash([]); }
+  g.fillStyle=C.muted; g.font='10px var(--font)'; [100,1000,10000].forEach(f=>g.fillText(f>=1000?f/1000+'k':f,X(f)+2,h-3)); }
+function synDrawEnv(id,pre){ const C=synCanvas(id); if(!C) return; const P=SYN.params, {g,w,h}=C; synGrid(C);
+  const a=P[pre+'_a'], d=P[pre+'_d'], s=P[pre+'_s'], r=P[pre+'_r'], hold=Math.max(0.25,(a+d+r)*0.35), T=a+d+hold+r, X=t=>4+t/T*(w-8), Y=v=>h-4-v*(h-10);
+  g.strokeStyle=pre==='ae'?C.acc2:C.acc; g.lineWidth=2; g.beginPath(); g.moveTo(X(0),Y(0)); g.lineTo(X(a),Y(1));
+  for(let i=1;i<=24;i++){ const tt=i/24*d; g.lineTo(X(a+tt),Y(s+(1-s)*Math.exp(-4*tt/d))); }
+  g.lineTo(X(a+d+hold),Y(s)); for(let i=1;i<=24;i++){ const tt=i/24*r; g.lineTo(X(a+d+hold+tt),Y(s*Math.exp(-4*tt/r))); }
+  g.stroke(); g.lineTo(X(T),Y(0)); g.lineTo(X(0),Y(0)); g.globalAlpha=0.12; g.fillStyle=g.strokeStyle; g.fill(); g.globalAlpha=1; }
+function synDrawLfo(){ const C=synCanvas('synPic_lfo'); if(!C) return; const P=SYN.params, {g,w,h}=C; synGrid(C);
+  const sh=P.lfo_wave, rnd=[0.2,0.9,0.5,0.75,0.1,0.6,0.35,0.95], rb=(P.lfo_rate.split('/').length>1?(+P.lfo_rate.split('/')[0])/(+P.lfo_rate.split('/')[1]):+P.lfo_rate), cyc=P.lfo_rate==='song'?2:Math.min(8,Math.max(1,4/rb));
+  g.strokeStyle=C.acc; g.lineWidth=2; g.beginPath();
+  for(let i=0;i<=w;i++){ const x=i/w*cyc, ph=x%1; let v;
+    v=sh==='triangle'?1-Math.abs(2*ph-1):sh==='saw_down'?1-ph:sh==='saw_up'?ph:sh==='square'?(ph<0.5?1:0):sh==='random'?rnd[Math.floor(x)%8]:0.5-0.5*Math.cos(2*Math.PI*ph);
+    const fade=P.lfo_fade>0?Math.min(1,x/cyc*4*(0.5/Math.max(P.lfo_fade,0.05))):1, y=h-5-v*fade*(h-10); i?g.lineTo(i,y):g.moveTo(i,y); }
+  g.stroke(); g.fillStyle=C.muted; g.font='10px var(--font)';
+  g.fillText(P.lfo_rate==='song'?'follows the song’s wobble':`${P.lfo_rate} beat per cycle · 4 beats shown`,6,12); }
+function synPictures(group){ const P=SYN.params; if(!P) return;
+  if(!group||group==='Oscillator A') synDrawOsc('a'); if(!group||group==='Oscillator B') synDrawOsc('b');
+  if(!group||group==='Filter') synDrawFilter(); if(!group||group==='Filter envelope') synDrawEnv('synPic_fenv','fe');
+  if(!group||group==='Amp envelope') synDrawEnv('synPic_aenv','ae'); if(!group||group==='LFO') synDrawLfo(); }
+function synScope(){ cancelAnimationFrame(SYN.raf); if($('#synthPage').style.display!=='block') return;
+  const C=synCanvas('synScope'); if(C){ const {g,w,h}=C; synGrid(C); g.strokeStyle=C.acc2; g.lineWidth=1.5; g.beginPath();
+    if(SYN.an&&SYN.audio&&!SYN.audio.paused){ const b=new Float32Array(SYN.an.fftSize); SYN.an.getFloatTimeDomainData(b);
+      let s=0; for(let i=1;i<b.length/2;i++) if(b[i-1]<0&&b[i]>=0){ s=i; break; }   // steady trace: start on an upward zero crossing
+      const n=Math.min(b.length-s,1024); for(let i=0;i<n;i++){ const x=i/(n-1)*w, y=h/2-b[s+i]*h*0.45; i?g.lineTo(x,y):g.moveTo(x,y); } }
+    else { g.moveTo(0,h/2); g.lineTo(w,h/2); } g.stroke(); }
+  SYN.raf=requestAnimationFrame(synScope); }
+// ---- sound
+async function synPreview(what,root){ if(!SYN.params) return; const busy=$('#synBusy'); if(busy) busy.textContent='♪ rendering…';
+  const r=await api('/api/synth/preview',{params:SYN.params, what:what||SYN.what, bpm:SYN.bpm, root:root||0});
   if($('#synBusy')) $('#synBusy').textContent='';
-  if(r.error){ $('#synStat').textContent=r.error; return; }
-  if(!SYN.audio) SYN.audio=new Audio(); SYN.audio.pause(); SYN.audio.src=r.url+'?t='+TOKEN; SYN.audio.play().catch(()=>{}); }
-function synChanged(){ SYN.dirty=true; $('#synSave').classList.add('acc'); if(SYN.auto){ clearTimeout(SYN.timer); SYN.timer=setTimeout(synPreview,350); } }
+  if(r.error){ synMsg(r.error); return; }
+  if(!SYN.audio){ SYN.audio=new Audio(); try{ SYN.ctx=new (window.AudioContext||window.webkitAudioContext)(); const src=SYN.ctx.createMediaElementSource(SYN.audio);
+      SYN.an=SYN.ctx.createAnalyser(); SYN.an.fftSize=2048; src.connect(SYN.an); SYN.an.connect(SYN.ctx.destination); }catch(e){ SYN.an=null; } }
+  if(SYN.ctx&&SYN.ctx.state==='suspended') SYN.ctx.resume();
+  SYN.audio.pause(); SYN.audio.src=r.url+'?t='+TOKEN; SYN.audio.play().catch(()=>{}); }
+function synMsg(t){ const s=$('#synStat'); if(s) s.textContent=t||''; }
+function synChanged(){ SYN.dirty=true; const b=$('#synSave'); if(b) b.classList.add('acc'); if(SYN.auto){ clearTimeout(SYN.timer); SYN.timer=setTimeout(()=>synPreview(),350); } }
 function synLoad(name, role, params){ SYN.params=JSON.parse(JSON.stringify(params)); SYN.name=name; SYN.role=role||'bass'; SYN.dirty=false;
-  SYN.what=SYN.role==='bass'?'bass':(SYN.role==='lead'||SYN.role==='arp'||SYN.role==='pluck')?'lead':(SYN.role==='pad'||SYN.role==='chords')?'chords':'note'; synDraw(); }
-async function synthModal(){
-  SYN.data=await api('/api/synth'); const D=SYN.data;
-  if(!SYN.params) synLoad('My bass','bass',D.templates.find(t=>t.name==='Held mid-bass').params);
-  synDraw(); }
-function synDraw(){ const D=SYN.data; const groups=[]; D.schema.forEach(f=>{ let g=groups.find(x=>x.name===f.group); if(!g){ g={name:f.group,f:[]}; groups.push(g); } g.f.push(f); });
-  const mine=D.patches.find(p=>p.name===SYN.name);
-  $('#modalBox').className='box wide';
-  $('#modalBox').innerHTML=`<h3>🎨 Synth Designer</h3>
-  <div class="hint">Build your own synth sound. What you hear here is exactly what plays in your songs. Saved synths appear as <b>My synth: …</b> in every sound menu.</div>
-  <div class="synbar">
-    <label>Start from <select id="synFrom"><option value="">— pick —</option><optgroup label="Starting points">${D.templates.map((t,i)=>`<option value="t${i}">${esc(t.name)}</option>`).join('')}</optgroup>
-      ${D.patches.length?`<optgroup label="My synths">${D.patches.map((p,i)=>`<option value="p${i}" ${p.name===SYN.name?'selected':''}>${esc(p.name)}</option>`).join('')}</optgroup>`:''}</select></label>
-    <label>Name <input id="synName" value="${esc(SYN.name)}" maxlength="40" style="width:140px"></label>
-    <label>Part <select id="synRole">${D.roles.map(r=>`<option ${r===SYN.role?'selected':''}>${r}</option>`).join('')}</select></label>
+  SYN.what=SYN.role==='bass'?'bass':(SYN.role==='pad'||SYN.role==='chords')?'chords':'lead'; SYN.kbBase=SYN.role==='bass'?24:48; synDraw(); }
+function synList(){ const D=SYN.data; SYN.list=[...D.templates.map(t=>({name:t.name, role:t.role, params:t.params, tpl:1})), ...D.patches]; }
+function synPick(i){ if(SYN.dirty&&!confirm('Discard your unsaved changes?')) return false; const n=SYN.list.length; i=((i%n)+n)%n; SYN.idx=i; const e=SYN.list[i];
+  synLoad(e.tpl?(e.name==='Init'?'My synth':'My '+e.name.toLowerCase()):e.name, e.role, e.params); synPreview(); return true; }
+// ---- the page
+async function openSynth(){ closeModal(); const pg=$('#synthPage'); pg.style.display='block'; document.body.style.overflow='hidden';
+  $('#synthBox').innerHTML='<div class="hint" style="padding:30px">Loading…</div>';
+  try{ SYN.data=await api('/api/synth'); }catch(e){ $('#synthBox').innerHTML=`<div class="hint" style="padding:30px">Couldn't load the Synth Designer (${esc(String(e))}). <button class="btn" onclick="closeSynth()">Close</button></div>`; return; }
+  SYN.F={}; SYN.data.schema.forEach(f=>SYN.F[f.id]=f); synList();
+  if(!SYN.params){ SYN.idx=SYN.list.findIndex(t=>t.name==='Held mid-bass'); const t=SYN.list[SYN.idx]; synLoad('My held mid-bass',t.role,t.params); } else synDraw();
+  synScope(); }
+function closeSynth(){ if(SYN.dirty&&!confirm('Close without saving your changes?')) return; SYN.dirty=false; $('#synthPage').style.display='none';
+  document.body.style.overflow=''; cancelAnimationFrame(SYN.raf); if(SYN.audio) SYN.audio.pause(); }
+function synthModal(){ openSynth(); }   // the 🎚 Sounds & instruments tab opens the same page
+function synDraw(){ const D=SYN.data, F=SYN.F, mine=D.patches.find(p=>p.name===SYN.name);
+  const cur=SYN.list[SYN.idx], curLabel=cur&&(cur.tpl?'★ '+cur.name:cur.name);
+  const keys=[]; for(let i=0;i<25;i++){ const m=SYN.kbBase+i, b=[1,3,6,8,10].includes(m%12); keys.push(`<div class="k ${b?'b':'w'}" data-m="${m}">${m%12===0?'C'+(Math.floor(m/12)-1):''}</div>`); }
+  $('#synthBox').innerHTML=`
+  <div class="syntop">
+    <div class="synlogo">🎨 <b>Synth Designer</b></div>
+    <div class="synbrowse"><button class="mini" id="synPrev" title="Previous sound">◀</button>
+      <select id="synFrom" title="Starting points (★) and your saved synths"><optgroup label="Starting points">${D.templates.map((t,i)=>`<option value="${i}" ${i===SYN.idx?'selected':''}>★ ${esc(t.name)}</option>`).join('')}</optgroup>
+      ${D.patches.length?`<optgroup label="My synths">${D.patches.map((p,i)=>`<option value="${D.templates.length+i}" ${D.templates.length+i===SYN.idx?'selected':''}>${esc(p.name)}</option>`).join('')}</optgroup>`:''}</select>
+      <button class="mini" id="synNext" title="Next sound">▶</button></div>
+    <label class="synf">Name <input id="synName" value="${esc(SYN.name)}" maxlength="40"></label>
+    <label class="synf">Part <select id="synRole">${D.roles.map(r=>`<option ${r===SYN.role?'selected':''}>${r}</option>`).join('')}</select></label>
     <button class="mini ${SYN.dirty?'acc':''}" id="synSave">💾 Save</button>
     <button class="mini" id="synUse" title="Save it, then use it for this part in the next song you generate">✅ Use in my song</button>
-    ${mine?'<button class="mini" id="synDel">🗑 Delete</button>':''}
+    ${mine?'<button class="mini" id="synDel">🗑</button>':''}
     <button class="mini" id="synExp" title="Save the patch as a .json file with every setting, to back it up or send it to someone">⬇ Export</button>
     <button class="mini" id="synImp" title="Load a patch file someone sent you">⬆ Import</button><input type="file" id="synFile" accept=".json,application/json" hidden>
+    <span style="flex:1"></span><button class="mini" id="synClose" title="Close (Esc)">✕</button>
   </div>
-  <div class="synbar">
-    <button class="btn p" id="synPlay">▶ Play</button>
-    <select id="synWhat">${[['bass','Bass line'],['lead','Lead line'],['chords','Chords'],['note','One long note']].map(([v,n])=>`<option value="${v}" ${v===SYN.what?'selected':''}>${n}</option>`).join('')}</select>
-    <label>at <input id="synBpm" type="number" min="60" max="200" value="${SYN.bpm}" style="width:60px"> BPM</label>
-    <label><input type="checkbox" id="synAuto" ${SYN.auto?'checked':''}> Play while I tweak</label>
-    <span class="hint" id="synBusy"></span><span class="hint" id="synStat"></span>
+  <div class="synrack">${SYN_MODS.map(([grp,title,pic,cols])=>{ const fs=D.schema.filter(f=>f.group===grp);
+      return `<section class="synmod" style="grid-column:span ${cols}"><h4>${title}</h4>
+        ${pic?`<canvas class="synpic" id="synPic_${pic==='osc'?(grp.endsWith('A')?'a':'b'):pic}"></canvas>`:''}
+        <div class="synsels">${fs.filter(f=>f.kind==='choice').map(synControl).join('')}</div>
+        <div class="synknobs">${fs.filter(f=>f.kind!=='choice').map(synControl).join('')}</div></section>`; }).join('')}
   </div>
-  <div class="hint">LFO rate <b>song</b> follows the wobble each genre writes for its notes. A fixed rate locks to the beat.</div>
-  <div class="syngrid">${groups.map(g=>`<fieldset><legend>${esc(g.name)}</legend>${g.f.map(synControl).join('')}</fieldset>`).join('')}</div>
-  <div style="text-align:right;margin-top:12px"><button class="btn" onclick="closeModal()">Close</button></div>`;
-  $('#modal').classList.add('on'); hubTabs('synth');
-  const F={}; D.schema.forEach(f=>F[f.id]=f);
-  $$('#modalBox [data-syn]').forEach(el=>el.oninput=()=>{ const f=F[el.dataset.syn];
-    const v=f.kind==='choice'?el.value:f.kind==='log'?synLogVal(f,+el.value):f.kind==='int'?parseInt(el.value):+el.value;
-    SYN.params[f.id]=v; const o=$(`#modalBox [data-val="${f.id}"]`); if(o) o.textContent=synFmt(f,v); synChanged(); });
-  $('#synFrom').onchange=e=>{ const v=e.target.value; if(!v) return; if(SYN.dirty&&!confirm('Discard your unsaved changes?')){ synDraw(); return; }
-    if(v[0]==='t'){ const t=D.templates[+v.slice(1)]; synLoad(t.name==='Init'?'My synth':'My '+t.name.toLowerCase(), t.role, t.params); }
-    else { const p=D.patches[+v.slice(1)]; synLoad(p.name, p.role, p.params); } synPreview(); };
-  $('#synName').oninput=e=>{ SYN.name=e.target.value; synChanged(); };
-  $('#synRole').onchange=e=>{ SYN.role=e.target.value; synChanged(); };
+  <div class="synplay">
+    <section class="synmod synperf"><h4>PLAY</h4>
+      <div class="synrow2"><button class="btn p" id="synPlay">▶ Play</button>
+        <select id="synWhat">${[['bass','Bass line'],['lead','Lead line'],['chords','Chords'],['note','One long note']].map(([v,n])=>`<option value="${v}" ${v===SYN.what?'selected':''}>${n}</option>`).join('')}</select>
+        <label class="synf">at <input id="synBpm" type="number" min="60" max="200" value="${SYN.bpm}" style="width:58px"> BPM</label>
+        <label class="synf"><input type="checkbox" id="synAuto" ${SYN.auto?'checked':''}> Play while I tweak</label></div>
+      <div class="synhelp" id="synTip">LFO rate <b>song</b> follows the wobble each genre writes. Knobs: drag, scroll or use arrow keys. Double-click resets.</div>
+      <div class="synhelp"><span id="synBusy"></span> <span id="synStat"></span></div></section>
+    <section class="synmod synscope"><h4>SCOPE</h4><canvas id="synScope"></canvas></section>
+    <section class="synmod synkb"><h4>KEYS <button class="mini" id="synKbDn" title="Octave down">−</button> <button class="mini" id="synKbUp" title="Octave up">+</button>
+      <span class="hint">click, or type Z S X D C V G B H N J M</span></h4><div class="synkeys">${keys.join('')}</div></section>
+  </div>`;
+  // wire it up
+  $$('#synthPage .sknob').forEach(synKnobEvents);
+  $$('#synthPage select[data-syn]').forEach(el=>el.onchange=()=>{ synSet(el.dataset.syn, el.value, true); });
+  $$('#synthPage .synkeys .k').forEach(k=>k.onpointerdown=e=>{ e.preventDefault(); synKey(+k.dataset.m); });
+  $('#synFrom').onchange=e=>{ if(!synPick(+e.target.value)) synDraw(); };
+  $('#synPrev').onclick=()=>synPick(SYN.idx-1); $('#synNext').onclick=()=>synPick(SYN.idx+1);
+  $('#synName').oninput=e=>{ SYN.name=e.target.value; SYN.dirty=true; $('#synSave').classList.add('acc'); };
+  $('#synRole').onchange=e=>{ SYN.role=e.target.value; SYN.dirty=true; $('#synSave').classList.add('acc'); };
   $('#synWhat').onchange=e=>{ SYN.what=e.target.value; synPreview(); };
   $('#synBpm').onchange=e=>{ SYN.bpm=Math.max(60,Math.min(200,+e.target.value||140)); synPreview(); };
   $('#synAuto').onchange=e=>{ SYN.auto=e.target.checked; };
-  $('#synPlay').onclick=synPreview;
+  $('#synPlay').onclick=()=>synPreview(); $('#synClose').onclick=closeSynth;
+  $('#synKbDn').onclick=()=>{ SYN.kbBase=Math.max(12,SYN.kbBase-12); synDraw(); }; $('#synKbUp').onclick=()=>{ SYN.kbBase=Math.min(72,SYN.kbBase+12); synDraw(); };
   const save=async()=>{ const r=await api('/api/synth/save',{name:SYN.name, role:SYN.role, params:SYN.params});
-    if(r.error){ $('#synStat').textContent=r.error; return null; } D.patches=r.patches; SYN.dirty=false;
+    if(r.error){ synMsg(r.error); return null; } D.patches=r.patches; SYN.dirty=false; synList(); SYN.idx=SYN.list.findIndex(x=>!x.tpl&&x.id===r.id);
     META=await api('/api/meta'); renderSelected(); return r.id; };
-  $('#synSave').onclick=async()=>{ const id=await save(); if(id){ synDraw(); $('#synStat').textContent='Saved - “My synth: '+SYN.name+'” is in your sound menus.'; } };
+  $('#synSave').onclick=async()=>{ const id=await save(); if(id){ synDraw(); synMsg('Saved - “My synth: '+SYN.name+'” is in your sound menus.'); } };
   $('#synUse').onclick=async()=>{ const id=await save(); if(!id) return; state.instruments=state.instruments||{}; state.instruments[SYN.role]=id;
-    if(state.locked) delete state.locked[SYN.role]; renderSelected(); synDraw();
-    $('#synStat').textContent=`“${SYN.name}” is now the ${SYN.role} - press Generate to hear it in a song.`; };
+    if(state.locked) delete state.locked[SYN.role]; renderSelected(); synDraw(); synMsg(`“${SYN.name}” is now the ${SYN.role} - press Generate to hear it in a song.`); };
   if($('#synDel')) $('#synDel').onclick=async()=>{ if(!confirm('Delete “'+SYN.name+'”? Songs that used it will play a plain default synth instead.')) return;
-    const r=await api('/api/synth/delete',{name:SYN.name}); D.patches=r.patches; META=await api('/api/meta'); renderSelected(); SYN.dirty=true; synDraw(); };
+    const r=await api('/api/synth/delete',{name:SYN.name}); D.patches=r.patches; synList(); SYN.idx=-1; META=await api('/api/meta'); renderSelected(); SYN.dirty=true; synDraw(); };
   $('#synExp').onclick=()=>{ const data={format:'studio-lab-synth-patch', version:1, name:SYN.name, role:SYN.role, params:SYN.params};
     const fn=(SYN.name||'synth').replace(/[^A-Za-z0-9 _-]+/g,'').trim().replace(/\s+/g,'-')+'_synth.json';
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'})); a.download=fn;
-    document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove()},1000);
-    $('#synStat').textContent='Exported '+fn+' - Import loads it on any copy of Studio Lab.'; };
+    document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove()},1000); synMsg('Exported '+fn+' - Import loads it on any copy of Studio Lab.'); };
   $('#synImp').onclick=()=>$('#synFile').click();
   $('#synFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; const r=await api('/api/synth/import',{text:await f.text()});
-    if(r.error){ $('#synStat').textContent='Not a synth patch: '+r.error; return; } D.patches=r.patches; META=await api('/api/meta'); renderSelected();
-    const p=D.patches.find(x=>x.id===r.id); if(p) synLoad(p.name,p.role,p.params); $('#synStat').textContent='Imported “'+(p?p.name:'patch')+'”.'; synPreview(); };
-}
+    if(r.error){ synMsg('Not a synth patch: '+r.error); return; } D.patches=r.patches; synList(); META=await api('/api/meta'); renderSelected();
+    SYN.idx=SYN.list.findIndex(x=>!x.tpl&&x.id===r.id); const p=SYN.list[SYN.idx]; if(p) synLoad(p.name,p.role,p.params); synMsg('Imported “'+(p?p.name:'patch')+'”.'); synPreview(); };
+  requestAnimationFrame(()=>synPictures()); }
+function synKey(m){ const k=$(`#synthPage .k[data-m="${m}"]`); if(k){ k.classList.add('on'); setTimeout(()=>k.classList.remove('on'),220); } synPreview('key', m-45); }
+document.addEventListener('keydown',e=>{ if($('#synthPage').style.display!=='block'||$('#modal').classList.contains('on')) return;
+  if(e.key==='Escape'){ e.preventDefault(); closeSynth(); return; }
+  if(/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||'')||e.ctrlKey||e.metaKey||e.altKey||e.repeat) return;
+  const i='zsxdcvgbhnjm'.indexOf(e.key.toLowerCase()); if(i>=0){ e.preventDefault(); synKey(SYN.kbBase+12+i); } }, true);
+window.addEventListener('resize',()=>{ if($('#synthPage').style.display==='block') synPictures(); });
 // ------------------------------------------------------------- Sounds & instruments hub: every sound source in one window
 // Each tab is one of the windows above; the tab bar sits on top of whichever is open, so links between them stay in the hub.
 const HUB=[['overview','✅ Setup'],['browse','🔎 Browse'],['real','🎻 Recorded'],['rigs','🎚 Free synths'],
@@ -2879,7 +3021,7 @@ function hubTabs(active){ const box=$('#modalBox'); if(!box||box.querySelector('
   bar.innerHTML=HUB.map(([id,n])=>`<button type="button" data-hub="${id}" class="${id===active?'on':''}">${n}</button>`).join('');
   box.insertBefore(bar, box.firstChild); bar.querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>hubOpenTab(b.dataset.hub)); }
 // every sound window gets the tab bar (wrapping keeps their own internal re-renders inside the hub)
-[['libModal','real'],['synthModal','synth'],['vstModal','vst'],['rigModal','rigs'],['soundsModal','samples'],['plugModal','plugins'],['orchModal','orch']].forEach(([fn,tab])=>{
+[['libModal','real'],['vstModal','vst'],['rigModal','rigs'],['soundsModal','samples'],['plugModal','plugins'],['orchModal','orch']].forEach(([fn,tab])=>{
   const orig=window[fn]; window[fn]=function(...a){ const r=orig.apply(this,a);
     const done=()=>{ hubTabs(tab); try{ localStorage.setItem('sl_hub', tab) }catch(e){} };
     if(r&&r.then) return r.then(v=>{ done(); return v; }); done(); return r; }; });
@@ -3088,6 +3230,7 @@ async function init(){
   $('#folderBtn').onclick=()=>api('/api/open',{});
   $('#presetBtn').onclick=presetsModal; $('#gmapBtn').onclick=e=>{ e.stopPropagation(); genreMapModal(); }; $('#undoBtn').onclick=()=>undoGo(true); $('#redoBtn').onclick=()=>undoGo(false); setTimeout(undoMark, 800);
   $('#hubBtn').onclick=()=>openHub();
+  $('#synthBtn').onclick=()=>openSynth();
   $('#diagBtn').onclick=()=>diagModal();
   (function watchPlugins(){ let seen=false;
     const t=async()=>{ let st; try{ st=await api('/api/vststatus',{}); }catch(e){ return; }

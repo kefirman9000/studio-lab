@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.36.0
+The Synth Designer gets its own page, laid out like a soft synth.
+
+- **🎨 Synth Designer** has a button in the top bar and opens full screen (the 🎚 Sounds & instruments tab opens the same page).
+- **Knobs:** every amount, time and level is a knob. Drag up or down (Shift for fine moves), scroll or use the arrow keys, and double-click to reset. Each knob shows its value as an arc and a readout. Settings with fixed choices (wave, filter type, LFO shape and rate, chop, distortion type) stay as menus.
+- **Panels with live pictures:** the oscillators draw their waveforms (each unison voice too), the filter draws its response curve with the cutoff marked, both envelopes draw their shapes and the LFO draws its shape over a bar.
+- **Preset browser:** ◀ ▶ step through the starting points and your own synths.
+- **Keys and scope:** a two-octave keyboard (with octave buttons) plays single notes when you click it or type Z S X D C V G B H N J M. A scope shows the waveform while the sound plays.
+
 ## 2.35.0
 Build your own synths: the new Synth Designer.
 

@@ -1270,7 +1270,8 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if what == 'preview':
                     from .dsp import write_wav
-                    a = ps.preview(body.get('params') or {}, str(body.get('what', 'bass')), float(body.get('bpm') or 140))
+                    a = ps.preview(body.get('params') or {}, str(body.get('what', 'bass')), float(body.get('bpm') or 140),
+                                   max(-36, min(48, int(body.get('root') or 0))))
                     d = os.path.join(out_dir(), 'previews')
                     os.makedirs(d, exist_ok=True)
                     for f in os.listdir(d):                  # keep the folder small: the designer previews a lot
